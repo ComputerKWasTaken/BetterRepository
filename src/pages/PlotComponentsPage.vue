@@ -1,14 +1,10 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header - animated hero -->
-    <header class="plot-hero relative overflow-hidden rounded-2xl py-10 px-6">
-      <!-- Animated background orbs -->
-      <div class="hero-orb hero-orb--blue" aria-hidden="true" />
-      <div class="hero-orb hero-orb--green" aria-hidden="true" />
-
+    <header class="plot-hero relative overflow-hidden rounded-2xl py-6 px-6">
       <div class="relative z-10 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-bd-blue/20 flex items-center justify-center animate-float flex-shrink-0">
-          <Bookmark class="w-6 h-6 text-bd-blue" />
+        <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+          <Bookmark class="w-6 h-6 text-bd-accent-primary" />
         </div>
         <div>
           <h1 class="text-2xl md:text-3xl font-bold text-bd-text-primary tracking-tight">
@@ -740,11 +736,11 @@
     <!-- ==================== TEMPLATES TAB ==================== -->
     <template v-if="activeTab === 'templates'">
       <!-- Templates Introduction -->
-      <div class="card bg-gradient-to-r from-bd-blue/10 to-bd-green/10 border-bd-blue/30 relative overflow-hidden animate-fade-in">
-        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-bd-blue via-bd-green to-bd-cyan" />
+      <div class="card border-bd-border-subtle relative overflow-hidden animate-fade-in">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-bd-accent-primary/70" />
         <div class="flex items-start gap-4 pt-1">
-          <div class="w-12 h-12 rounded-xl bg-bd-blue/20 flex items-center justify-center flex-shrink-0">
-            <Layers class="w-6 h-6 text-bd-blue" />
+          <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+            <Layers class="w-6 h-6 text-bd-accent-primary" />
           </div>
           <div class="flex-1">
             <h2 class="text-lg font-semibold text-bd-text-primary mb-1">Plot Component Templates</h2>
@@ -877,16 +873,7 @@
     </div>
     <!-- Category Jump Navigation (default view - no filters active) -->
     <div v-if="!hasAnyFilters" class="sticky top-0 lg:top-0 bg-bd-bg-primary/95 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 border-b border-bd-border-subtle" style="z-index: var(--bd-z-sticky)">
-      <div class="flex items-center gap-1">
-        <button
-          v-if="hasPrevCategory"
-          @click="scrollToPrevCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Previous category"
-        >
-          <ChevronLeft class="w-4 h-4" />
-        </button>
-        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+      <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs text-bd-text-muted font-medium whitespace-nowrap flex-shrink-0">Jump to:</span>
           <button
             v-for="cat in jumpCategories"
@@ -901,15 +888,6 @@
             {{ cat.name }}
             <span class="opacity-60">({{ cat.count }})</span>
           </button>
-        </div>
-        <button
-          v-if="hasNextCategory"
-          @click="scrollToNextCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Next category"
-        >
-          <ChevronRight class="w-4 h-4" />
-        </button>
       </div>
     </div>
 
@@ -929,10 +907,12 @@
         </div>
         
         <div class="grid gap-3">
-          <ResourceCard 
-            v-for="component in authorsNoteComponents" 
+          <ResourceCard
+            v-for="component in authorsNoteComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
@@ -950,10 +930,12 @@
         </div>
         
         <div class="grid gap-3">
-          <ResourceCard 
-            v-for="component in plotEssentialsComponents" 
+          <ResourceCard
+            v-for="component in plotEssentialsComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
@@ -971,10 +953,12 @@
         </div>
         
         <div class="grid gap-3">
-          <ResourceCard 
-            v-for="component in storySummaryComponents" 
+          <ResourceCard
+            v-for="component in storySummaryComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
@@ -1015,20 +999,24 @@
         
         <!-- Unlocked State -->
         <div v-else class="grid gap-3">
-          <ResourceCard 
-            v-for="component in nsfwComponents" 
+          <ResourceCard
+            v-for="component in nsfwComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
     </div>
     <!-- Filtered Results -->
     <div v-if="hasAnyFilters" class="grid gap-3">
-      <ResourceCard 
-        v-for="template in filteredTemplates" 
+      <ResourceCard
+        v-for="template in filteredTemplates"
         :key="template.id"
         :resource="template"
+        :start-expanded="route.query.item === template.id"
+        :highlighted="route.query.item === template.id"
       />
       
       <!-- Empty State -->
@@ -1120,6 +1108,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ResourceCard from '@/components/ui/ResourceCard.vue'
+import { findResource } from '@/data/resourceIndex'
 import SearchBar from '@/components/ui/SearchBar.vue'
 import PlotComponentBuilder from '@/components/ui/PlotComponentBuilder.vue'
 import { 
@@ -1266,6 +1255,9 @@ onMounted(() => {
       setupPlotCategoryObserver()
     })
   }
+  if (route.query.item) {
+    applyDeepLink(route.query.item)
+  }
 })
 
 watch(() => route.query.tab, (newTab) => {
@@ -1274,6 +1266,38 @@ watch(() => route.query.tab, (newTab) => {
 
 watch(() => route.query.q, (newQuery) => {
   searchQuery.value = typeof newQuery === 'string' ? newQuery : ''
+})
+
+// --- Deep links (?item=<id>) ---
+const scrollToResource = async (itemId) => {
+  await nextTick()
+  setTimeout(() => {
+    document.querySelector(`[data-resource-id="${itemId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, 120)
+}
+
+const applyDeepLink = async (itemId) => {
+  if (!itemId) return
+  const entry = findResource(itemId)
+  if (!entry || entry.type !== 'plot-components') return
+
+  const reveal = async () => {
+    activeTab.value = 'templates'
+    clearAll()
+    await scrollToResource(itemId)
+  }
+
+  // NSFW items go through the existing age-verification flow first
+  if (entry.item.category === 'nsfw' && !nsfwVerified.value) {
+    pendingNsfwAction.value = reveal
+    showAgeVerification.value = true
+    return
+  }
+  await reveal()
+}
+
+watch(() => route.query.item, (itemId) => {
+  if (itemId) applyDeepLink(itemId)
 })
 onBeforeUnmount(() => {
   if (guideObserver) {
@@ -1540,31 +1564,8 @@ watch([() => activeTab.value, jumpCategories], ([tab]) => {
   border: 1px solid var(--bd-border-subtle);
 }
 
-.hero-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  pointer-events: none;
-}
 
-.hero-orb--blue {
-  width: 220px;
-  height: 220px;
-  background: var(--bd-blue);
-  top: -40px;
-  right: -20px;
-  animation: float 8s ease-in-out infinite;
-}
 
-.hero-orb--green {
-  width: 160px;
-  height: 160px;
-  background: var(--bd-green);
-  bottom: -30px;
-  left: 5%;
-  animation: float 10s ease-in-out infinite reverse;
-}
 
 /* === Hide scrollbar on category jump nav === */
 .scrollbar-hide {

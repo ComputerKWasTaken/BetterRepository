@@ -1,14 +1,10 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header with animated hero -->
-    <header class="scripts-hero relative overflow-hidden rounded-2xl py-10 px-6">
-      <!-- Animated background orbs -->
-      <div class="hero-orb hero-orb--cyan" aria-hidden="true" />
-      <div class="hero-orb hero-orb--blue" aria-hidden="true" />
-
+    <header class="scripts-hero relative overflow-hidden rounded-2xl py-6 px-6">
       <div class="relative z-10 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-bd-cyan/20 flex items-center justify-center animate-float flex-shrink-0">
-          <Code class="w-6 h-6 text-bd-cyan" />
+        <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+          <Code class="w-6 h-6 text-bd-accent-primary" />
         </div>
         <div>
           <h1 class="text-2xl md:text-3xl font-bold text-bd-text-primary tracking-tight">
@@ -22,7 +18,7 @@
     </header>
 
     <!-- Tab Navigation -->
-    <div class="flex gap-2 border-b border-bd-border-subtle pb-2 overflow-x-auto" role="tablist" aria-label="Script sections">
+    <div v-if="tabs.length > 1" class="flex gap-2 border-b border-bd-border-subtle pb-2 overflow-x-auto" role="tablist" aria-label="Script sections">
       <button
         v-for="tab in tabs"
         :key="tab.id"
@@ -908,7 +904,7 @@ modifier(text);</pre>
 
       <!-- Ultrascripts Cross-Link -->
       <section id="guide-ultrascripts" class="card">
-        <div class="p-4 rounded-lg bg-gradient-to-r from-bd-accent-primary/10 to-bd-purple/10 border border-bd-accent-primary/30">
+        <div class="p-4 rounded-lg bg-bd-accent-primary/10 border border-bd-accent-primary/30">
           <h3 class="font-semibold text-bd-text-primary mb-2 flex items-center gap-2">
             <Terminal class="w-4 h-4 text-bd-accent-primary" />
             Beyond vanilla scripting: Ultrascripts
@@ -1013,11 +1009,11 @@ modifier(text);</pre>
     <template v-if="activeTab === 'collection'">
 
       <!-- Collection Introduction -->
-      <div class="card bg-gradient-to-r from-bd-cyan/10 to-bd-blue/10 border-bd-cyan/30 relative overflow-hidden animate-fade-in">
-        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-bd-cyan via-bd-blue to-bd-purple" />
+      <div class="card border-bd-border-subtle relative overflow-hidden animate-fade-in">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-bd-accent-primary/70" />
         <div class="flex items-start gap-4 pt-1">
-          <div class="w-12 h-12 rounded-xl bg-bd-cyan/20 flex items-center justify-center flex-shrink-0">
-            <Code class="w-6 h-6 text-bd-cyan" />
+          <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+            <Code class="w-6 h-6 text-bd-accent-primary" />
           </div>
           <div class="flex-1">
             <h2 class="text-lg font-semibold text-bd-text-primary mb-1">Script Collection</h2>
@@ -1202,16 +1198,7 @@ modifier(text);</pre>
 
     <!-- Category Jump Navigation (default view - no filters active) -->
     <div v-if="!hasAnyFilters" class="sticky top-0 lg:top-0 bg-bd-bg-primary/95 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 border-b border-bd-border-subtle" style="z-index: var(--bd-z-sticky)">
-      <div class="flex items-center gap-1">
-        <button
-          v-if="hasPrevCategory"
-          @click="scrollToPrevCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Previous category"
-        >
-          <ChevronLeft class="w-4 h-4" />
-        </button>
-        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+      <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs text-bd-text-muted font-medium whitespace-nowrap flex-shrink-0">Jump to:</span>
           <button
             v-for="category in categoriesWithScripts"
@@ -1226,15 +1213,6 @@ modifier(text);</pre>
             {{ category.name }}
             <span class="opacity-60">({{ category.count }})</span>
           </button>
-        </div>
-        <button
-          v-if="hasNextCategory"
-          @click="scrollToNextCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Next category"
-        >
-          <ChevronRight class="w-4 h-4" />
-        </button>
       </div>
     </div>
 
@@ -1261,10 +1239,12 @@ modifier(text);</pre>
         </div>
         
         <div class="grid gap-3">
-          <ScriptItem 
-            v-for="script in getScriptsForCategory(category.id)" 
+          <ScriptItem
+            v-for="script in getScriptsForCategory(category.id)"
             :key="script.id"
             :script="script"
+            :start-expanded="route.query.item === script.id"
+            :highlighted="route.query.item === script.id"
           />
         </div>
       </section>
@@ -1272,10 +1252,12 @@ modifier(text);</pre>
 
     <!-- Filtered Results -->
     <div v-if="hasAnyFilters" class="grid gap-3">
-      <ScriptItem 
-        v-for="script in filteredScripts" 
+      <ScriptItem
+        v-for="script in filteredScripts"
         :key="script.id"
         :script="script"
+        :start-expanded="route.query.item === script.id"
+        :highlighted="route.query.item === script.id"
       />
       
       <!-- Empty State -->
@@ -1320,6 +1302,7 @@ modifier(text);</pre>
 import { ref, computed, onMounted, nextTick, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ScriptItem from '@/components/ui/ScriptItem.vue'
+import { findResource } from '@/data/resourceIndex'
 import SearchBar from '@/components/ui/SearchBar.vue'
 import { usePreferences } from '@/composables/usePreferences'
 import { 
@@ -1458,6 +1441,9 @@ onMounted(() => {
       setupCategoryObserver()
     })
   }
+  if (route.query.item) {
+    applyDeepLink(route.query.item)
+  }
 })
 
 watch(() => route.query.tab, (newTab) => {
@@ -1466,6 +1452,27 @@ watch(() => route.query.tab, (newTab) => {
 
 watch(() => route.query.q, (newQuery) => {
   searchQuery.value = typeof newQuery === 'string' ? newQuery : ''
+})
+
+// --- Deep links (?item=<id>) ---
+const scrollToResource = async (itemId) => {
+  await nextTick()
+  setTimeout(() => {
+    document.querySelector(`[data-resource-id="${itemId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, 120)
+}
+
+const applyDeepLink = async (itemId) => {
+  if (!itemId) return
+  const entry = findResource(itemId)
+  if (!entry || entry.type !== 'scripts') return
+  activeTab.value = 'collection'
+  clearFilters()
+  await scrollToResource(itemId)
+}
+
+watch(() => route.query.item, (itemId) => {
+  if (itemId) applyDeepLink(itemId)
 })
 
 onUnmounted(() => {
@@ -1729,31 +1736,8 @@ const clearFilters = () => {
   border: 1px solid var(--bd-border-subtle);
 }
 
-.hero-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  pointer-events: none;
-}
 
-.hero-orb--cyan {
-  width: 220px;
-  height: 220px;
-  background: var(--bd-cyan);
-  top: -40px;
-  right: -20px;
-  animation: float 8s ease-in-out infinite;
-}
 
-.hero-orb--blue {
-  width: 160px;
-  height: 160px;
-  background: var(--bd-blue);
-  bottom: -30px;
-  left: 5%;
-  animation: float 10s ease-in-out infinite reverse;
-}
 
 /* === Hide scrollbar on category jump nav === */
 .scrollbar-hide {

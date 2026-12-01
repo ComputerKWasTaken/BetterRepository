@@ -1,14 +1,10 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header with animated hero -->
-    <header class="sc-hero relative overflow-hidden rounded-2xl py-10 px-6">
-      <!-- Animated background orbs -->
-      <div class="hero-orb hero-orb--purple" aria-hidden="true" />
-      <div class="hero-orb hero-orb--cyan" aria-hidden="true" />
-
+    <header class="sc-hero relative overflow-hidden rounded-2xl py-6 px-6">
       <div class="relative z-10 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-bd-purple/20 flex items-center justify-center animate-float flex-shrink-0">
-          <Drama class="w-6 h-6 text-bd-purple" />
+        <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+          <Drama class="w-6 h-6 text-bd-accent-primary" />
         </div>
         <div>
           <h1 class="text-2xl md:text-3xl font-bold text-bd-text-primary tracking-tight">
@@ -806,11 +802,11 @@
     <!-- ==================== EXAMPLES TAB ==================== -->
     <template v-if="activeTab === 'examples'">
       <!-- Templates Introduction -->
-      <div class="card bg-gradient-to-r from-bd-purple/10 to-bd-green/10 border-bd-purple/30 relative overflow-hidden animate-fade-in">
-        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-bd-purple via-bd-green to-bd-cyan" />
+      <div class="card border-bd-border-subtle relative overflow-hidden animate-fade-in">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-bd-accent-primary/70" />
         <div class="flex items-start gap-4 pt-1">
-          <div class="w-12 h-12 rounded-xl bg-bd-purple/20 flex items-center justify-center flex-shrink-0">
-            <Layers class="w-6 h-6 text-bd-purple" />
+          <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+            <Layers class="w-6 h-6 text-bd-accent-primary" />
           </div>
           <div class="flex-1">
             <h2 class="text-lg font-semibold text-bd-text-primary mb-1">Story Card Templates</h2>
@@ -976,23 +972,16 @@
       <div v-if="!hasAnyFilters" class="space-y-8">
         <!-- Templates Section -->
         <section>
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 rounded-lg bg-bd-green/20 flex items-center justify-center">
-              <FileText class="w-4 h-4 text-bd-green" />
-            </div>
-            <div>
-              <h3 class="font-semibold text-bd-text-primary">Story Card Templates</h3>
-              <p class="text-xs text-bd-text-muted">Fill-in-the-blank templates to create your own cards.</p>
-            </div>
-            <span class="ml-auto tag">{{ templates.length }}</span>
-          </div>
+          <p class="text-xs text-bd-text-muted mb-4">{{ templates.length }} fill-in-the-blank templates to create your own cards.</p>
           
           <div class="grid gap-3">
-            <StoryCardItem 
-              v-for="card in templates" 
+            <StoryCardItem
+              v-for="card in templates"
               :key="card.id"
               :card="card"
               type="template"
+              :start-expanded="route.query.item === card.id"
+              :highlighted="route.query.item === card.id"
             />
           </div>
         </section>
@@ -1000,11 +989,13 @@
 
       <!-- Filtered Results -->
       <div v-if="hasAnyFilters" class="grid gap-3">
-        <StoryCardItem 
-          v-for="card in filteredCards" 
+        <StoryCardItem
+          v-for="card in filteredCards"
           :key="card.id"
           :card="card"
           :type="card.id.startsWith('template-') ? 'template' : 'example'"
+          :start-expanded="route.query.item === card.id"
+          :highlighted="route.query.item === card.id"
         />
         
         <!-- Empty State -->
@@ -1059,11 +1050,11 @@
     <!-- ==================== PRESETS TAB ==================== -->
     <template v-if="activeTab === 'presets'">
       <!-- Presets Introduction -->
-      <div class="card bg-gradient-to-r from-bd-purple/10 to-bd-cyan/10 border-bd-purple/30 relative overflow-hidden animate-fade-in">
-        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-bd-purple via-bd-cyan to-bd-green" />
+      <div class="card border-bd-border-subtle relative overflow-hidden animate-fade-in">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-bd-accent-primary/70" />
         <div class="flex items-start gap-4 pt-1">
-          <div class="w-12 h-12 rounded-xl bg-bd-purple/20 flex items-center justify-center flex-shrink-0">
-            <Cog class="w-6 h-6 text-bd-purple" />
+          <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+            <Cog class="w-6 h-6 text-bd-accent-primary" />
           </div>
           <div class="flex-1">
             <h2 class="text-lg font-semibold text-bd-text-primary mb-1">Story Card Command Presets</h2>
@@ -1195,10 +1186,12 @@
 
       <!-- Presets Grid -->
       <div class="grid gap-3 animate-fade-in">
-        <StoryCardPresetItem 
-          v-for="preset in filteredPresets" 
+        <StoryCardPresetItem
+          v-for="preset in filteredPresets"
           :key="preset.id"
           :preset="preset"
+          :start-expanded="route.query.item === preset.id"
+          :highlighted="route.query.item === preset.id"
         />
         
         <!-- Empty State -->
@@ -1259,9 +1252,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import StoryCardItem from '@/components/ui/StoryCardItem.vue'
+import { findResource } from '@/data/resourceIndex'
 import StoryCardPresetItem from '@/components/ui/StoryCardPresetItem.vue'
 import StoryCardBuilder from '@/components/ui/StoryCardBuilder.vue'
 import SearchBar from '@/components/ui/SearchBar.vue'
@@ -1535,6 +1529,9 @@ onMounted(() => {
       if (!route.query.tab) activeTab.value = 'examples'
     }
   }
+  if (route.query.item) {
+    applyDeepLink(route.query.item)
+  }
 })
 
 watch(() => route.query.tab, (newTab) => {
@@ -1548,6 +1545,45 @@ watch(() => route.query.q, (newQuery) => {
   } else {
     searchQuery.value = query
   }
+})
+
+// --- Deep links (?item=<id>) ---
+const scrollToResource = async (itemId) => {
+  await nextTick()
+  setTimeout(() => {
+    document.querySelector(`[data-resource-id="${itemId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, 120)
+}
+
+const applyDeepLink = async (itemId) => {
+  if (!itemId) return
+  const entry = findResource(itemId)
+  if (!entry) return
+
+  if (entry.type === 'story-card-presets') {
+    activeTab.value = 'presets'
+    clearAllPresets()
+    await scrollToResource(itemId)
+    return
+  }
+  if (entry.type === 'story-cards') {
+    activeTab.value = 'examples'
+    clearAll()
+    // Examples only render in the filtered view (the default view lists
+    // templates only), so flip the type filter to surface the card.
+    selectedType.value = 'examples'
+    await scrollToResource(itemId)
+    return
+  }
+  if (entry.type === 'story-card-templates') {
+    activeTab.value = 'examples'
+    clearAll()
+    await scrollToResource(itemId)
+  }
+}
+
+watch(() => route.query.item, (itemId) => {
+  if (itemId) applyDeepLink(itemId)
 })
 
 const allCards = computed(() => [...examples.value, ...templates.value])
@@ -1709,29 +1745,6 @@ const clearAll = () => {
   border: 1px solid var(--bd-border-subtle);
 }
 
-.hero-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  pointer-events: none;
-}
 
-.hero-orb--purple {
-  width: 220px;
-  height: 220px;
-  background: var(--bd-purple);
-  top: -40px;
-  right: -20px;
-  animation: float 8s ease-in-out infinite;
-}
 
-.hero-orb--cyan {
-  width: 160px;
-  height: 160px;
-  background: var(--bd-cyan);
-  bottom: -30px;
-  left: 5%;
-  animation: float 10s ease-in-out infinite reverse;
-}
 </style>

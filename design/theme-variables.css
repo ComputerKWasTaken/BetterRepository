@@ -197,13 +197,9 @@
   /* =============================================================
      14. COMPONENT — BUTTONS
      ============================================================= */
-  --bd-btn-primary-bg:       linear-gradient(135deg,
-                              var(--bd-accent-primary) 0%,
-                              var(--bd-accent-secondary) 100%);
-  --bd-btn-primary-hover:    linear-gradient(135deg,
-                              var(--bd-accent-light) 0%,
-                              var(--bd-accent-primary) 100%);
-  --bd-btn-primary-shadow:   var(--bd-shadow-glow-xl);
+  --bd-btn-primary-bg:       var(--bd-accent-primary);
+  --bd-btn-primary-hover:    var(--bd-accent-light);
+  --bd-btn-primary-shadow:   var(--bd-shadow-sm);
   --bd-btn-secondary-bg:     rgba(255, 255, 255, 0.08);
   --bd-btn-secondary-hover:  rgba(255, 255, 255, 0.12);
   --bd-btn-danger-bg:        var(--bd-error-bg);
@@ -229,22 +225,14 @@
   /* =============================================================
      17. COMPONENT — TOASTS
      ============================================================= */
-  --bd-toast-success-bg:   linear-gradient(135deg,
-                            rgba(74, 222, 128, 0.95) 0%,
-                            rgba(34, 197, 94, 0.95) 100%);
-  --bd-toast-error-bg:     linear-gradient(135deg,
-                            rgba(248, 113, 113, 0.95) 0%,
-                            rgba(239, 68, 68, 0.95) 100%);
-  --bd-toast-info-bg:      linear-gradient(135deg,
-                            rgba(59, 130, 246, 0.95) 0%,
-                            rgba(37, 99, 235, 0.95) 100%);
+  --bd-toast-success-bg:   rgba(34, 197, 94, 0.95);
+  --bd-toast-error-bg:     rgba(239, 68, 68, 0.95);
+  --bd-toast-info-bg:      rgba(59, 130, 246, 0.95);
 
   /* =============================================================
      18. COMPONENT — LOADING
      ============================================================= */
-  --bd-loading-bg:         linear-gradient(180deg,
-                            rgba(30, 30, 40, 0.95) 0%,
-                            rgba(20, 20, 28, 0.98) 100%);
+  --bd-loading-bg:         rgba(15, 14, 17, 0.97);
   --bd-loading-spinner:    var(--bd-accent-primary);
   --bd-loading-overlay-bg: rgba(10, 10, 15, 0.9);
 

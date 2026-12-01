@@ -1,21 +1,23 @@
 <template>
-  <div 
+  <div
+    :id="'resource-' + resource.id"
+    :data-resource-id="resource.id"
     class="resource-card"
-    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded }"
+    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded, 'ring-2 ring-bd-amber': highlighted }"
     @click="toggleExpand"
   >
     <!-- Card Header -->
-    <div class="p-4 cursor-pointer">
+    <div class="p-4 pb-3 cursor-pointer">
       <div class="flex items-start justify-between gap-3">
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 mb-1 flex-wrap">
             <h3 class="font-semibold text-bd-text-primary truncate">{{ resource.name }}</h3>
             <!-- Essential Badge -->
-            <span v-if="resource.essential" class="badge badge-popular text-[9px]">
+            <span v-if="resource.essential" class="badge badge-popular text-[10px] px-2 py-0.5">
               Essential
             </span>
             <!-- Model Badge -->
-            <span v-if="resource.models && resource.models[0] !== 'All Models'" class="badge badge-new text-[9px]">
+            <span v-if="resource.models && resource.models[0] !== 'All Models'" class="badge badge-new text-[10px] px-2 py-0.5">
               {{ resource.models[0] }}
             </span>
           </div>
@@ -23,21 +25,35 @@
           
           <!-- Difficulty & Impact Badges -->
           <div v-if="resource.difficulty || resource.impact" class="flex items-center gap-2 mt-2">
-            <span v-if="resource.difficulty" class="px-1.5 py-0.5 rounded text-[9px] font-medium" :class="difficultyClass">
+            <span v-if="resource.difficulty" class="px-2 py-0.5 rounded text-[10px] font-medium" :class="difficultyClass">
               {{ resource.difficulty }}
             </span>
-            <span v-if="resource.impact" class="px-1.5 py-0.5 rounded text-[9px] font-medium" :class="impactClass">
+            <span v-if="resource.impact" class="px-2 py-0.5 rounded text-[10px] font-medium" :class="impactClass">
               {{ resource.impact }} impact
             </span>
           </div>
         </div>
-        <button 
-          @click.stop="toggleFavorite"
-          class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
-          :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
-        >
-          <span class="text-sm">{{ isFavorited ? '❤️' : '🤍' }}</span>
-        </button>
+        <div class="flex items-center gap-0.5 shrink-0">
+          <CopyLinkButton :item-id="resource.id" />
+          <PackToggleButton :item-id="resource.id" />
+          <button
+            @click.stop="toggleFavorite"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0"
+            :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted hover:text-bd-text-primary'"
+            :title="isFavorited ? 'Unfavorite' : 'Favorite'"
+            :aria-label="isFavorited ? 'Unfavorite' : 'Favorite'"
+          >
+            <Heart class="w-4 h-4" :fill="isFavorited ? 'currentColor' : 'none'" />
+          </button>
+          <button
+            @click.stop="toggleExpand"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
+            :title="isExpanded ? 'Collapse' : 'Expand'"
+            :aria-label="isExpanded ? 'Collapse' : 'Expand'"
+          >
+            <ChevronDown class="w-4 h-4 transition-transform" :class="{ 'rotate-180': isExpanded }" />
+          </button>
+        </div>
       </div>
 
       <!-- Tags -->
@@ -47,7 +63,7 @@
         :show-core="true"
         :deduplicate="true"
         gap="xs"
-        class="mt-3"
+        class="mt-2"
       />
     </div>
 
@@ -57,7 +73,7 @@
         <!-- Purpose -->
         <div v-if="resource.purpose" class="p-4 border-b border-bd-border-subtle">
           <div class="flex items-center gap-2 text-xs text-bd-text-muted mb-2">
-            <span class="text-xs">ℹ</span>
+            <Info class="w-3.5 h-3.5" />
             <span class="uppercase tracking-wider font-medium">Purpose</span>
           </div>
           <p class="text-sm text-bd-text-secondary">{{ resource.purpose }}</p>
@@ -67,7 +83,7 @@
         <div class="p-4">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-2 text-xs text-bd-text-muted">
-              <span class="text-xs">📝</span>
+              <FileText class="w-3.5 h-3.5" />
               <span class="uppercase tracking-wider font-medium">Content</span>
             </div>
             <!-- Single copy button when no variants -->
@@ -76,7 +92,7 @@
               @click.stop="copyContent(resource.content)"
               class="copy-btn"
             >
-              <span class="text-xs">{{ copiedIndex === -1 ? '✓' : '📋' }}</span>
+              <component :is="copiedIndex === -1 ? Check : Copy" class="w-3.5 h-3.5" />
               {{ copiedIndex === -1 ? 'Copied!' : 'Copy' }}
             </button>
             <!-- Copy all button when variants exist -->
@@ -85,7 +101,7 @@
               @click.stop="copyAllVariants"
               class="copy-btn"
             >
-              <span class="text-xs">{{ copiedIndex === -2 ? '✓' : '📋' }}</span>
+              <component :is="copiedIndex === -2 ? Check : Copy" class="w-3.5 h-3.5" />
               {{ copiedIndex === -2 ? 'Copied All!' : 'Copy All' }}
             </button>
           </div>
@@ -106,7 +122,7 @@
                   @click.stop="copyContent(variant.content, index)"
                   class="copy-btn text-xs py-1 px-2"
                 >
-                  <span class="text-xs">{{ copiedIndex === index ? '✓' : '📋' }}</span>
+                  <component :is="copiedIndex === index ? Check : Copy" class="w-3.5 h-3.5" />
                   {{ copiedIndex === index ? 'Copied!' : 'Copy' }}
                 </button>
               </div>
@@ -118,7 +134,7 @@
         <!-- Combines With -->
         <div v-if="resource.combinesWith && resource.combinesWith.length > 0" class="px-4 pb-4">
           <div class="flex items-start gap-2 p-3 rounded-lg bg-bd-green/10 border border-bd-green/20">
-            <span class="text-sm text-bd-green flex-shrink-0">🔗</span>
+            <Link2 class="w-4 h-4 text-bd-green flex-shrink-0" />
             <div>
               <span class="text-sm text-bd-green font-medium">Works well with:</span>
               <div class="flex flex-wrap gap-1 mt-1">
@@ -135,7 +151,7 @@
         <!-- Credits -->
         <div v-if="resource.credit" class="px-4 pb-4">
           <div class="flex items-start gap-2 p-3 rounded-lg bg-bd-amber/10 border border-bd-amber/20">
-            <span class="text-sm text-bd-amber flex-shrink-0">👥</span>
+            <Users class="w-4 h-4 text-bd-amber flex-shrink-0" />
             <div>
               <span class="text-sm text-bd-amber font-medium">Credits:</span>
               <div class="text-xs text-bd-text-secondary mt-1">
@@ -150,7 +166,7 @@
         <!-- Conflicts With -->
         <div v-if="resource.conflicts && resource.conflicts.length > 0" class="px-4 pb-4">
           <div class="flex items-start gap-2 p-3 rounded-lg bg-bd-pink/10 border border-bd-pink/20">
-            <span class="text-sm text-bd-pink flex-shrink-0">⚠️</span>
+            <AlertTriangle class="w-4 h-4 text-bd-pink flex-shrink-0" />
             <div>
               <span class="text-sm text-bd-pink font-medium">Conflicts with:</span>
               <div class="flex flex-wrap gap-1 mt-1">
@@ -165,33 +181,40 @@
         </div>
       </div>
     </Transition>
-
-    <!-- Expand indicator (visual only, whole card is clickable) -->
-    <div class="px-4 pb-3 flex items-center justify-center">
-      <span 
-        class="text-xs text-bd-text-muted transition-transform inline-block" 
-        :class="{ 'rotate-180': isExpanded }"
-      >▼</span>
-    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, computed, inject, onMounted } from 'vue'
 import { usePreferences } from '@/composables/usePreferences'
+import { Heart, ChevronDown, Info, FileText, Copy, Check, Link2, Users, AlertTriangle } from 'lucide-vue-next'
 import SmartTagList from './SmartTagList.vue'
+import CopyLinkButton from './CopyLinkButton.vue'
+import PackToggleButton from './PackToggleButton.vue'
 
 const props = defineProps({
   resource: {
     type: Object,
     required: true
+  },
+  startExpanded: {
+    type: Boolean,
+    default: false
+  },
+  highlighted: {
+    type: Boolean,
+    default: false
   }
 })
 
 const toast = inject('toast', () => {})
-const { toggleFavorite: toggleFav, isFavorite } = usePreferences()
+const { toggleFavorite: toggleFav, isFavorite, addToRecentlyViewed } = usePreferences()
 
 const isExpanded = ref(false)
+
+onMounted(() => {
+  if (props.startExpanded) isExpanded.value = true
+})
 const copiedIndex = ref(null) // null = nothing copied, -1 = single content, -2 = all variants, 0+ = specific variant index
 
 const isFavorited = computed(() => isFavorite(props.resource.id))
@@ -220,6 +243,7 @@ const formatId = (id) => {
 }
 
 const toggleExpand = () => {
+  addToRecentlyViewed(props.resource.id)
   isExpanded.value = !isExpanded.value
 }
 

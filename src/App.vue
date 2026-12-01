@@ -35,25 +35,26 @@
     
     <!-- Main Content Area -->
     <main id="main-content" class="flex-1 min-w-0 overflow-x-hidden lg:ml-64 pt-14 lg:pt-0" tabindex="-1">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        <!-- V2 Announcement Banner (temporary — remove when V2 ships) -->
-        <div class="mb-6 rounded-xl border border-bd-accent-primary/30 bg-gradient-to-r from-bd-accent-primary/10 via-bd-purple/10 to-bd-cyan/10 px-4 py-3 flex items-start gap-3">
-          <Sparkles class="w-5 h-5 text-bd-accent-light shrink-0 mt-0.5" />
-          <p class="text-sm text-bd-text-secondary leading-relaxed">
-            <span class="font-semibold text-bd-text-primary">BetterRepository V2 is in the works.</span>
-            A leaner, more polished rebuild is on the way: a trimmed-down collection, extra care throughout, and updates for modern AI Dungeon and BetterDungeon (including Navigator). Everything here stays available in the meantime.
-          </p>
-        </div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8" :class="packCount > 0 ? 'pb-28' : ''">
         <router-view v-slot="{ Component }">
           <transition name="fade" mode="out-in">
             <component :is="Component" />
           </transition>
         </router-view>
+        <footer class="border-t border-bd-border-subtle py-6 mt-10 text-center text-xs text-bd-text-muted">
+          <p>
+            BetterRepository V2 — curated AI Dungeon resources · Made by computerK ·
+            <router-link to="/credits" class="text-bd-text-secondary hover:text-bd-accent-light transition-colors">Credits</router-link>
+          </p>
+        </footer>
       </div>
     </main>
     
     <!-- Global Search Overlay (Ctrl+K / Cmd+K) -->
     <SearchOverlay :isOpen="searchOpen" @close="searchOpen = false" />
+
+    <!-- Pack Export Bar -->
+    <PackBar />
 
     <!-- Toast Notifications -->
     <ToastContainer />
@@ -61,23 +62,31 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { Menu, Search, Sparkles } from 'lucide-vue-next'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { Menu, Search } from 'lucide-vue-next'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
+import PackBar from '@/components/ui/PackBar.vue'
 import SearchOverlay from '@/components/ui/SearchOverlay.vue'
+import { useSearchOverlayState } from '@/composables/useSearchOverlayState'
+import { usePreferences } from '@/composables/usePreferences'
 
 // Mobile sidebar state
 const sidebarOpen = ref(false)
 
-// Global search overlay state
-const searchOpen = ref(false)
+// Pack size drives extra bottom padding so the fixed PackBar never covers content
+const { preferences } = usePreferences()
+const packCount = computed(() => (preferences.value.packIds || []).length)
+
+// Global search overlay state (shared singleton: the sidebar, mobile
+// header, homepage hero, and this shortcut all drive the same overlay)
+const { isOpen: searchOpen, toggleSearch } = useSearchOverlayState()
 
 // Ctrl+K / Cmd+K keyboard shortcut
 const handleKeydown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
     e.preventDefault()
-    searchOpen.value = !searchOpen.value
+    toggleSearch()
   }
   if (e.key === 'Escape') {
     sidebarOpen.value = false

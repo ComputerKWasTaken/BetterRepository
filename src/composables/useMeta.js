@@ -38,7 +38,7 @@ function removeMetaTag(attr, key) {
  */
 export function updateMeta(meta) {
   const title = meta.title || SITE_NAME
-  const description = meta.description || 'BetterRepository V1.7: curated AI Dungeon resources, Story Card command presets, and BetterDungeon V2 Ultrascripts guides.'
+  const description = meta.description || 'BetterRepository V2: curated AI Dungeon resources, Story Card command presets, and BetterDungeon V2 Ultrascripts guides.'
   const ogTitle = meta.ogTitle || title
   const ogDescription = meta.ogDescription || description
   const path = meta.path || '/'

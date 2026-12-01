@@ -8,10 +8,10 @@ import PlotComponentsPage from '@/pages/PlotComponentsPage.vue'
 import StoryCardsPage from '@/pages/StoryCardsPage.vue'
 import ScriptsPage from '@/pages/ScriptsPage.vue'
 import UltrascriptsPage from '@/pages/UltrascriptsPage.vue'
+import WhatsNewPage from '@/pages/WhatsNewPage.vue'
 import ContributePage from '@/pages/ContributePage.vue'
-import EcosystemPage from '@/pages/EcosystemPage.vue'
+import CollectionPage from '@/pages/CollectionPage.vue'
 import CreditsPage from '@/pages/CreditsPage.vue'
-import GuidesPage from '@/pages/GuidesPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 
 const routes = [
@@ -20,10 +20,10 @@ const routes = [
     name: 'Home',
     component: HomePage,
     meta: {
-      title: 'BetterRepository V1.7 - AI Dungeon Resource Hub',
-      description: 'BetterRepository V1.7: curated AI Dungeon resources, Story Card command presets, and BetterDungeon V2 Ultrascripts guides.',
-      ogTitle: 'BetterRepository V1.7',
-      ogDescription: 'BetterRepository V1.7 brings a polished resource library, Story Card command presets, and refreshed BetterDungeon V2 Ultrascripts documentation.',
+      title: 'BetterRepository V2 - AI Dungeon Resource Hub',
+      description: 'BetterRepository V2: curated AI Dungeon resources, Story Card command presets, and BetterDungeon V2 Ultrascripts guides.',
+      ogTitle: 'BetterRepository V2',
+      ogDescription: 'BetterRepository V2 brings a polished resource library, Story Card command presets, and refreshed BetterDungeon V2 Ultrascripts documentation.',
       path: '/'
     }
   },
@@ -88,15 +88,27 @@ const routes = [
     }
   },
   {
-    path: '/guides',
-    name: 'Guides',
-    component: GuidesPage,
+    path: '/collection',
+    name: 'Collection',
+    component: CollectionPage,
     meta: {
-      title: 'Guides - BetterRepository',
-      description: 'Comprehensive guides for AI Dungeon covering AI Instructions, Plot Components, Story Cards, Scripts, Symbols & Commands, and Advanced Settings.',
-      ogTitle: 'Guides - BetterRepository',
-      ogDescription: 'Everything you need to master AI Dungeon. In-depth guides on AI Instructions, Plot Components, Story Cards, Scripting, Symbols & Commands, and Advanced Settings.',
-      path: '/guides'
+      title: 'My Collection - BetterRepository',
+      description: 'Your favorited AI Dungeon resources and recently viewed items, all in one place.',
+      ogTitle: 'My Collection - BetterRepository',
+      ogDescription: 'Your favorited AI Dungeon resources and recently viewed items, all in one place.',
+      path: '/collection'
+    }
+  },
+  {
+    path: '/whats-new',
+    name: 'WhatsNew',
+    component: WhatsNewPage,
+    meta: {
+      title: 'What\'s New - BetterRepository',
+      description: 'BetterRepository release notes: what changed and what was added in each version, including the V2.0 release with My Collection, deep links, and pack export.',
+      ogTitle: 'What\'s New - BetterRepository',
+      ogDescription: 'Release notes and changelog for BetterRepository — the latest features, additions, and polish in each version.',
+      path: '/whats-new'
     }
   },
   {
@@ -109,18 +121,6 @@ const routes = [
       ogTitle: 'Contribute to BetterRepository',
       ogDescription: 'Share your AI Dungeon knowledge with the community. Submit guides, templates, scripts, or report improvements. Every contribution makes a difference.',
       path: '/contribute'
-    }
-  },
-  {
-    path: '/ecosystem',
-    name: 'Ecosystem',
-    component: EcosystemPage,
-    meta: {
-      title: 'The "Better" Ecosystem - BetterRepository',
-      description: 'A suite of open-source tools designed to enhance AI Dungeon. Discover BetterRepository, BetterDungeon, and more community-built projects.',
-      ogTitle: 'The "Better" Ecosystem',
-      ogDescription: 'Open-source tools for AI Dungeon. BetterRepository for curated content, BetterDungeon browser extension for QOL features, and more.',
-      path: '/ecosystem'
     }
   },
   {

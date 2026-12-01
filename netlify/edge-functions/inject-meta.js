@@ -18,8 +18,8 @@ const SITE_URL = 'https://better-repository.netlify.app'
  */
 const PAGE_META = {
   '/': {
-    title: 'BetterRepository V1.7',
-    description: 'BetterRepository V1.7 brings a polished AI Dungeon resource library, Story Card command presets, and refreshed BetterDungeon V2 Ultrascripts documentation.',
+    title: 'BetterRepository V2',
+    description: 'BetterRepository V2 brings a polished AI Dungeon resource library, Story Card command presets, and refreshed BetterDungeon V2 Ultrascripts documentation.',
   },
   '/ai-instructions': {
     title: 'AI Instructions - BetterRepository',
@@ -41,17 +41,9 @@ const PAGE_META = {
     title: 'Ultrascripts - BetterRepository',
     description: 'BetterDungeon V2.1\'s shipped nine-module platform: Widget, WebFetch, AI, SDK, Clock, Weather, Network, System, and Audio over one Story Card runtime.',
   },
-  '/guides': {
-    title: 'Guides - BetterRepository',
-    description: 'Everything you need to master AI Dungeon. In-depth guides on AI Instructions, Plot Components, Story Cards, Scripting, Symbols & Commands, and Advanced Settings.',
-  },
   '/contribute': {
     title: 'Contribute to BetterRepository',
     description: 'Share your AI Dungeon knowledge with the community. Submit guides, templates, scripts, or report improvements. Every contribution makes a difference.',
-  },
-  '/ecosystem': {
-    title: 'The "Better" Ecosystem',
-    description: 'Open-source tools for AI Dungeon. BetterRepository for curated content, BetterDungeon browser extension for QOL features, and more.',
   },
   '/credits': {
     title: 'Credits & Acknowledgments - BetterRepository',

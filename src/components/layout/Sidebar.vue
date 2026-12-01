@@ -22,7 +22,7 @@
       <div class="p-6 border-b border-bd-border-subtle flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <router-link to="/" class="flex-shrink-0 group" @click="closeMobile" aria-label="BetterRepository home">
-            <div class="w-10 h-10 rounded-lg overflow-hidden shadow-glow">
+            <div class="w-10 h-10 rounded-lg overflow-hidden">
               <img src="/betterrepository_logo.png" alt="BetterRepository" class="w-full h-full object-cover" />
             </div>
           </router-link>
@@ -30,9 +30,6 @@
             <router-link to="/" class="text-lg font-semibold text-bd-text-primary hover:text-bd-accent-light transition-colors" @click="closeMobile">
               BetterRepository
             </router-link>
-            <div class="flex items-center gap-2">
-              <router-link to="/?section=whats-new" class="text-xs text-bd-text-muted hover:text-bd-accent-primary transition-colors" @click="closeMobile">v1.7</router-link>
-            </div>
           </div>
         </div>
         <!-- Close button (mobile only) -->
@@ -54,7 +51,7 @@
         >
           <Search class="w-4 h-4" />
           <span>Search everything</span>
-          <kbd class="ml-auto text-[10px] text-bd-text-muted">Ctrl K</kbd>
+          <kbd class="ml-auto text-[10px] text-bd-text-muted hidden sm:inline-block">Ctrl K</kbd>
         </button>
       </div>
 
@@ -91,6 +88,17 @@
             <span>Links</span>
           </div>
           
+          <router-link
+            to="/whats-new"
+            class="nav-link"
+            :class="{ 'active': isActive('/whats-new') }"
+            @click="closeMobile"
+          >
+            <Megaphone class="w-4 h-4" />
+            <span>What's New</span>
+            <span class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-semibold bg-bd-accent-primary/15 text-bd-accent-light">New</span>
+          </router-link>
+
           <router-link 
             to="/contribute"
             class="nav-link contribute-link"
@@ -100,27 +108,6 @@
             <GitPullRequest class="w-4 h-4" />
             <span>Contribute</span>
             </router-link>
-
-          <router-link 
-            to="/ecosystem"
-            class="nav-link"
-            :class="{ 'active': isActive('/ecosystem') }"
-            @click="closeMobile"
-          >
-            <Sparkles class="w-4 h-4" />
-            <span>Ecosystem</span>
-          </router-link>
-          
-          <a 
-            href="https://discord.com/invite/HB2YBZYjyf" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            class="nav-link"
-          >
-            <MessageCircle class="w-4 h-4" />
-            <span>Discord</span>
-            <ExternalLink class="w-3 h-3 ml-auto opacity-50" />
-          </a>
 
           <a
             href="https://ko-fi.com/computerk"
@@ -149,8 +136,8 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { 
-  LayoutGrid, ScrollText, Bookmark, Drama, Code, BookOpen, Rocket,
-  Link2, GitPullRequest, MessageCircle, ExternalLink, Heart, Coffee, Sparkles, X, Search
+  LayoutGrid, ScrollText, Bookmark, Drama, Code, Rocket,
+  Link2, GitPullRequest, ExternalLink, Heart, Coffee, X, Search, Megaphone
 } from 'lucide-vue-next'
 
 const props = defineProps({
@@ -221,7 +208,7 @@ const mainNavItems = [
   { path: '/story-cards', label: 'Story Cards', icon: Drama, count: null },
   { path: '/scripts', label: 'Scripts', icon: Code, count: null },
   { path: '/ultrascripts', label: 'Ultrascripts', icon: Rocket, count: null },
-  { path: '/guides', label: 'Guides', icon: BookOpen, count: null },
+  { path: '/collection', label: 'My Collection', icon: Heart, count: null },
 ]
 
 const isActive = (path) => {

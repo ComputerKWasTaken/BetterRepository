@@ -10,7 +10,7 @@ import { INSTRUCTIONS, SETS } from '@/data/aiInstructions'
 import { TEMPLATES } from '@/data/plotComponents'
 import { STORY_CARDS, STORY_CARD_TEMPLATES, STORY_CARD_COMMAND_PRESETS } from '@/data/storyCards'
 import { SCRIPTS } from '@/data/scripts'
-import { GUIDE_SEARCH_ITEMS, ULTRASCRIPTS_GUIDE_SEARCH_ITEMS } from '@/data/guideSearch'
+import { ULTRASCRIPTS_GUIDE_SEARCH_ITEMS } from '@/data/guideSearch'
 import { searchCollectionWithScores } from '@/data/shared'
 import { usePreferences } from '@/composables/usePreferences'
 
@@ -31,7 +31,7 @@ const RESOURCE_TYPES = [
     label: 'AI Instructions',
     sublabel: 'Components',
     icon: 'ScrollText',
-    color: 'bd-amber',
+    color: 'bd-accent-primary',
     route: '/ai-instructions',
     queryParam: 'q',
     tabHint: 'collection',
@@ -41,7 +41,7 @@ const RESOURCE_TYPES = [
     label: 'AI Instructions',
     sublabel: 'Sets',
     icon: 'Layers',
-    color: 'bd-orange',
+    color: 'bd-accent-primary',
     route: '/ai-instructions',
     queryParam: 'q',
     tabHint: 'sets',
@@ -51,7 +51,7 @@ const RESOURCE_TYPES = [
     label: 'Plot Components',
     sublabel: 'Templates',
     icon: 'Bookmark',
-    color: 'bd-blue',
+    color: 'bd-accent-primary',
     route: '/plot-components',
     queryParam: 'q',
     tabHint: 'templates',
@@ -61,7 +61,7 @@ const RESOURCE_TYPES = [
     label: 'Story Cards',
     sublabel: 'Examples',
     icon: 'Drama',
-    color: 'bd-purple',
+    color: 'bd-accent-primary',
     route: '/story-cards',
     queryParam: 'q',
     tabHint: 'examples',
@@ -71,7 +71,7 @@ const RESOURCE_TYPES = [
     label: 'Story Cards',
     sublabel: 'Templates',
     icon: 'Drama',
-    color: 'bd-purple',
+    color: 'bd-accent-primary',
     route: '/story-cards',
     queryParam: 'q',
     tabHint: 'examples',
@@ -81,7 +81,7 @@ const RESOURCE_TYPES = [
     label: 'Story Cards',
     sublabel: 'Command Presets',
     icon: 'Cog',
-    color: 'bd-purple',
+    color: 'bd-accent-primary',
     route: '/story-cards',
     queryParam: 'q',
     tabHint: 'presets',
@@ -91,27 +91,17 @@ const RESOURCE_TYPES = [
     label: 'Scripts',
     sublabel: 'Collection',
     icon: 'Code',
-    color: 'bd-cyan',
+    color: 'bd-accent-primary',
     route: '/scripts',
     queryParam: 'q',
     tabHint: 'collection',
-  },
-  {
-    id: 'guides',
-    label: 'Guides',
-    sublabel: 'Core',
-    icon: 'BookOpen',
-    color: 'bd-blue',
-    route: '/guides',
-    queryParam: 'q',
-    tabHint: 'ai-instructions',
   },
   {
     id: 'ultrascripts-guides',
     label: 'Ultrascripts',
     sublabel: 'Guides',
     icon: 'Rocket',
-    color: 'bd-green',
+    color: 'bd-accent-primary',
     route: '/ultrascripts',
     queryParam: 'q',
     tabHint: 'overview',
@@ -127,7 +117,6 @@ const SEARCH_FIELDS = {
   'story-card-templates': ['name', 'description', 'tags', 'useCase'],
   'story-card-presets': ['name', 'description', 'tags', 'useCase', 'command'],
   'scripts': ['name', 'description', 'tags', 'purpose'],
-  'guides': ['name', 'description', 'tags'],
   'ultrascripts-guides': ['name', 'description', 'tags'],
 }
 
@@ -160,7 +149,6 @@ export const globalSearch = (query, options = {}) => {
     { typeId: 'story-card-templates', data: STORY_CARD_TEMPLATES },
     { typeId: 'story-card-presets', data: STORY_CARD_COMMAND_PRESETS },
     { typeId: 'scripts', data: SCRIPTS },
-    { typeId: 'guides', data: GUIDE_SEARCH_ITEMS },
     { typeId: 'ultrascripts-guides', data: ULTRASCRIPTS_GUIDE_SEARCH_ITEMS },
   ]
 

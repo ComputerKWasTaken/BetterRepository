@@ -133,17 +133,6 @@
             </div>
             <p class="text-[10px] text-bd-text-muted">At each hook, the dispatcher calls every script in order. Each script only executes the code for that hook.</p>
           </div>
-
-          <!-- Learn More link -->
-          <div class="flex items-center justify-center pt-1">
-            <router-link
-              to="/guides?section=scripts&expand=hook-pattern"
-              class="inline-flex items-center gap-1.5 text-xs font-medium text-bd-accent-primary hover:text-bd-accent-light transition-colors"
-            >
-              Learn more about scripting in the Guides
-              <ArrowRight class="w-3 h-3" />
-            </router-link>
-          </div>
         </div>
       </Transition>
     </div>
@@ -267,7 +256,9 @@
           <div v-if="addMode === 'library'" class="space-y-3">
             <div class="relative">
               <input
-                v-model="librarySearch"
+                :value="librarySearch"
+                @input="librarySearch = $event.target.value"
+                @compositionend="librarySearch = $event.target.value"
                 type="text"
                 placeholder="Search scripts..."
                 class="input text-sm w-full pl-9"
@@ -658,7 +649,7 @@
                       @click="copySingleFile(hook.id)"
                       class="btn btn-secondary text-xs py-1 px-2"
                     >
-                      {{ copiedFile === hook.id ? '✓ Copied!' : '📋 Copy' }}
+                      <component :is="copiedFile === hook.id ? Check : Copy" class="w-3.5 h-3.5" /> {{ copiedFile === hook.id ? 'Copied!' : 'Copy' }}
                     </button>
                   </div>
                   <pre class="text-[11px] font-mono text-bd-text-secondary whitespace-pre-wrap leading-relaxed bg-bd-bg-primary rounded p-2">{{ generatedFiles[hook.id] }}</pre>
@@ -702,7 +693,7 @@ import {
   Blocks, FolderOpen, Trash2, HelpCircle, ChevronDown, ChevronUp,
   Plus, Check, X, Library, FileCode, Search, GitMerge, Save,
   Clipboard, Code, Lightbulb, BookOpen, ArrowRightLeft, User,
-  PenTool, Pencil, AlertTriangle, ArrowRight
+  PenTool, Pencil, AlertTriangle, ArrowRight, Copy
 } from 'lucide-vue-next'
 import { usePreferences } from '@/composables/usePreferences'
 import {

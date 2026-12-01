@@ -1,32 +1,56 @@
 <template>
-  <div 
+  <div
+    :id="'resource-' + card.id"
+    :data-resource-id="card.id"
     class="story-card-item"
-    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded }"
+    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded, 'ring-2 ring-bd-amber': highlighted }"
   >
     <!-- Card Header -->
-    <div class="p-4 cursor-pointer" @click="toggleExpand">
+    <div class="p-4 pb-3 cursor-pointer" @click="toggleExpand">
       <div class="flex items-start justify-between gap-3">
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 mb-1 flex-wrap">
             <h3 class="font-semibold text-bd-text-primary">{{ card.name }}</h3>
             <!-- Essential Badge -->
-            <span v-if="card.essential" class="badge badge-popular text-[9px]">
+            <span v-if="card.essential" class="badge badge-popular text-[10px] px-2 py-0.5">
               Essential
             </span>
             <!-- Category Badge -->
-            <span class="tag text-[9px]" :class="categoryClass">
+            <span class="tag text-[10px]" :class="categoryClass">
               {{ categoryName }}
             </span>
           </div>
           <p class="text-sm text-bd-text-secondary line-clamp-2">{{ card.description }}</p>
         </div>
-        <button 
-          @click.stop="copyEntry"
-          class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0 text-bd-text-muted hover:text-bd-text-primary"
-          title="Copy entry"
-        >
-          <span class="text-sm">{{ copied ? '✓' : '📋' }}</span>
-        </button>
+        <div class="flex items-center gap-0.5 shrink-0">
+          <button
+            @click.stop="toggleFavorite"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0"
+            :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted hover:text-bd-text-primary'"
+            :title="isFavorited ? 'Unfavorite' : 'Favorite'"
+            :aria-label="isFavorited ? 'Unfavorite' : 'Favorite'"
+          >
+            <Heart class="w-4 h-4" :fill="isFavorited ? 'currentColor' : 'none'" />
+          </button>
+          <CopyLinkButton :item-id="card.id" />
+          <PackToggleButton :item-id="card.id" />
+          <button
+            @click.stop="copyEntry"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
+            title="Copy entry"
+            aria-label="Copy entry"
+          >
+            <component :is="copied ? Check : Copy" class="w-4 h-4" />
+          </button>
+          <button
+            @click.stop="toggleExpand"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
+            :title="isExpanded ? 'Collapse' : 'Expand'"
+            :aria-label="isExpanded ? 'Collapse' : 'Expand'"
+          >
+            <ChevronDown class="w-4 h-4 transition-transform" :class="{ 'rotate-180': isExpanded }" />
+          </button>
+        </div>
       </div>
 
       <!-- Metadata Badges -->
@@ -52,7 +76,7 @@
         <!-- Use Case -->
         <div v-if="card.useCase" class="p-4 border-b border-bd-border-subtle">
           <div class="flex items-center gap-2 text-xs text-bd-text-muted mb-2">
-            <span class="text-xs">💡</span>
+            <Lightbulb class="w-3.5 h-3.5" />
             <span class="uppercase tracking-wider font-medium">When to Use</span>
           </div>
           <p class="text-sm text-bd-text-secondary">{{ card.useCase }}</p>
@@ -61,7 +85,7 @@
         <!-- Triggers -->
         <div class="p-4 border-b border-bd-border-subtle">
           <div class="flex items-center gap-2 text-xs text-bd-text-muted mb-2">
-            <span class="text-xs">⚡</span>
+            <Zap class="w-3.5 h-3.5" />
             <span class="uppercase tracking-wider font-medium">Triggers</span>
           </div>
           <code class="text-sm text-bd-purple bg-bd-bg-tertiary px-2 py-1 rounded">{{ card.triggers }}</code>
@@ -71,14 +95,14 @@
         <div class="p-4">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-2 text-xs text-bd-text-muted">
-              <span class="text-xs">📝</span>
+              <FileText class="w-3.5 h-3.5" />
               <span class="uppercase tracking-wider font-medium">Entry</span>
             </div>
             <button 
               @click.stop="copyEntry"
               class="copy-btn"
             >
-              <span class="text-xs">{{ copied ? '✓' : '📋' }}</span>
+              <component :is="copied ? Check : Copy" class="w-3.5 h-3.5" />
               {{ copied ? 'Copied!' : 'Copy' }}
             </button>
           </div>
@@ -88,7 +112,7 @@
         <!-- Tags -->
         <div v-if="card.tags && card.tags.length > 0" class="px-4 pb-4">
           <div class="flex items-center gap-2 text-xs text-bd-text-muted mb-2">
-            <span class="text-xs">🏷️</span>
+            <Tag class="w-3.5 h-3.5" />
             <span class="uppercase tracking-wider font-medium">Tags</span>
           </div>
           <SmartTagList
@@ -104,7 +128,7 @@
         <!-- Credits -->
         <div v-if="card.credit" class="px-4 pb-4">
           <div class="flex items-start gap-2 p-3 rounded-lg bg-bd-amber/10 border border-bd-amber/20">
-            <span class="text-sm text-bd-amber flex-shrink-0">👥</span>
+            <Users class="w-4 h-4 text-bd-amber flex-shrink-0" />
             <div>
               <span class="text-sm text-bd-amber font-medium">Credits:</span>
               <div class="text-xs text-bd-text-secondary mt-1">
@@ -118,20 +142,16 @@
 
       </div>
     </Transition>
-
-    <!-- Expand indicator -->
-    <div class="px-4 pb-3 flex items-center justify-center cursor-pointer" @click="toggleExpand">
-      <span 
-        class="text-sm text-bd-text-muted transition-transform inline-block" 
-        :class="{ 'rotate-180': isExpanded }"
-      >▼</span>
-    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, computed, inject, onMounted } from 'vue'
 import SmartTagList from '@/components/ui/SmartTagList.vue'
+import CopyLinkButton from './CopyLinkButton.vue'
+import PackToggleButton from './PackToggleButton.vue'
+import { usePreferences } from '@/composables/usePreferences'
+import { Heart, ChevronDown, Copy, Check, Lightbulb, Zap, FileText, Tag, Users } from 'lucide-vue-next'
 import { STORY_CARD_CATEGORIES } from '@/data/storyCards'
 
 const props = defineProps({
@@ -142,12 +162,34 @@ const props = defineProps({
   type: {
     type: String,
     default: 'example'
+  },
+  startExpanded: {
+    type: Boolean,
+    default: false
+  },
+  highlighted: {
+    type: Boolean,
+    default: false
   }
 })
 
 const toast = inject('toast', () => {})
+const { toggleFavorite: toggleFav, isFavorite, addToRecentlyViewed } = usePreferences()
 
 const isExpanded = ref(false)
+const isFavorited = computed(() => isFavorite(props.card.id))
+
+const toggleFavorite = () => {
+  toggleFav(props.card.id)
+  toast(
+    isFavorited.value ? 'Removed from favorites' : 'Added to favorites',
+    'success'
+  )
+}
+
+onMounted(() => {
+  if (props.startExpanded) isExpanded.value = true
+})
 const copied = ref(false)
 
 const category = computed(() => 
@@ -187,6 +229,7 @@ const impactClass = computed(() => {
 })
 
 const toggleExpand = () => {
+  addToRecentlyViewed(props.card.id)
   isExpanded.value = !isExpanded.value
 }
 
