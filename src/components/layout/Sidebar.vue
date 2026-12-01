@@ -197,6 +197,7 @@ const mainNavItems = [
   { path: '/story-cards', label: 'Story Cards', icon: Drama, count: null },
   { path: '/scripts', label: 'Scripts', icon: Code, count: null },
   { path: '/ultrascripts', label: 'Ultrascripts', icon: Rocket, count: null },
+  { path: '/collection', label: 'My Collection', icon: Heart, count: null },
 ]
 
 const isActive = (path) => {

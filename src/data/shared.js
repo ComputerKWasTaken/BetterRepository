@@ -26,8 +26,8 @@ import {
 } from './tagSystem'
 
 export const REPOSITORY_META = {
-  version: '1.7.0',
-  lastUpdated: '2026-11-06',
+  version: '2.0.0',
+  lastUpdated: '2026-12-01',
   description: 'A curated collection of AI Instructions, Plot Components, Story Cards, and Scripts for AI Dungeon.',
   credits: 'Heavily inspired by OffMetaGamer\'s AI Instructions repository. Extended and refined by computerK.'
 }

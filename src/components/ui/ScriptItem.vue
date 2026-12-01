@@ -1,9 +1,12 @@
 <template>
-  <div 
+  <div
+    :id="'resource-' + script.id"
+    :data-resource-id="script.id"
     class="script-item"
     :class="{
       'ring-2 ring-bd-accent-primary': isExpanded && !isUnpublished,
-      'ring-2 ring-bd-amber/50': isExpanded && isUnpublished
+      'ring-2 ring-bd-amber/50': isExpanded && isUnpublished,
+      'ring-2 ring-bd-amber': highlighted
     }"
   >
     <!-- Card Header -->
@@ -50,8 +53,19 @@
           </div>
           <p class="text-sm text-bd-text-secondary line-clamp-2">{{ script.description }}</p>
         </div>
-        <div v-if="hasCode && !isUnpublished" class="flex items-center gap-1 flex-shrink-0">
+        <div class="flex items-center gap-1 flex-shrink-0">
           <button
+            @click.stop="toggleFavorite"
+            class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
+            :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
+            title="Favorite"
+          >
+            <span class="text-sm">{{ isFavorited ? '❤️' : '🤍' }}</span>
+          </button>
+          <CopyLinkButton :item-id="script.id" />
+          <PackToggleButton :item-id="script.id" />
+          <button
+            v-if="hasCode && !isUnpublished"
             @click.stop="copyMainContent"
             class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors text-bd-text-muted hover:text-bd-text-primary"
             :aria-label="`Copy ${script.name}`"
@@ -60,6 +74,7 @@
             <span class="text-sm">{{ copied ? '✓' : '📋' }}</span>
           </button>
           <button
+            v-if="hasCode && !isUnpublished"
             @click.stop="downloadMainContent"
             class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors text-bd-text-muted hover:text-bd-text-primary"
             :aria-label="`Download ${script.name}`"
@@ -104,7 +119,7 @@
           <div class="flex items-start gap-3">
             <AlertTriangle class="w-5 h-5 text-bd-amber flex-shrink-0 mt-0.5" />
             <div>
-              <p class="text-sm font-semibold text-bd-amber">Not published in V1.7</p>
+              <p class="text-sm font-semibold text-bd-amber">Not published in V2</p>
               <p class="text-xs text-bd-text-secondary mt-1">
                 {{ script.releaseNote }} The current source remains tracked internally, but public copy and download controls are disabled.
               </p>
@@ -276,20 +291,50 @@
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, computed, inject, onMounted } from 'vue'
 import SmartTagList from '@/components/ui/SmartTagList.vue'
+import CopyLinkButton from './CopyLinkButton.vue'
+import PackToggleButton from './PackToggleButton.vue'
+import { usePreferences } from '@/composables/usePreferences'
 import { ExternalLink, Github, ChevronDown, Download, AlertTriangle } from 'lucide-vue-next'
 
 const props = defineProps({
   script: {
     type: Object,
     required: true
+  },
+  startExpanded: {
+    type: Boolean,
+    default: false
+  },
+  highlighted: {
+    type: Boolean,
+    default: false
   }
 })
 
 const toast = inject('toast', () => {})
+const { toggleFavorite: toggleFav, isFavorite, addToRecentlyViewed } = usePreferences()
 
 const isExpanded = ref(false)
+const isFavorited = computed(() => isFavorite(props.script.id))
+
+const toggleFavorite = () => {
+  toggleFav(props.script.id)
+  toast(
+    isFavorited.value ? 'Removed from favorites' : 'Added to favorites',
+    'success'
+  )
+}
+
+onMounted(async () => {
+  if (props.startExpanded) {
+    isExpanded.value = true
+    if (hasCode.value) {
+      await loadCode()
+    }
+  }
+})
 const copied = ref(false)
 const isLoading = ref(false)
 const isUnpublished = computed(() => props.script.releaseStatus === 'unpublished')
@@ -369,6 +414,7 @@ const loadCode = async () => {
 }
 
 const toggleExpand = async () => {
+  addToRecentlyViewed(props.script.id)
   isExpanded.value = !isExpanded.value
   if (isExpanded.value && hasCode.value) {
     await loadCode()

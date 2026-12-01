@@ -925,10 +925,12 @@
         </div>
         
         <div class="grid gap-3">
-          <ResourceCard 
-            v-for="component in authorsNoteComponents" 
+          <ResourceCard
+            v-for="component in authorsNoteComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
@@ -946,10 +948,12 @@
         </div>
         
         <div class="grid gap-3">
-          <ResourceCard 
-            v-for="component in plotEssentialsComponents" 
+          <ResourceCard
+            v-for="component in plotEssentialsComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
@@ -967,10 +971,12 @@
         </div>
         
         <div class="grid gap-3">
-          <ResourceCard 
-            v-for="component in storySummaryComponents" 
+          <ResourceCard
+            v-for="component in storySummaryComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
@@ -1011,20 +1017,24 @@
         
         <!-- Unlocked State -->
         <div v-else class="grid gap-3">
-          <ResourceCard 
-            v-for="component in nsfwComponents" 
+          <ResourceCard
+            v-for="component in nsfwComponents"
             :key="component.id"
             :resource="component"
+            :start-expanded="route.query.item === component.id"
+            :highlighted="route.query.item === component.id"
           />
         </div>
       </section>
     </div>
     <!-- Filtered Results -->
     <div v-if="hasAnyFilters" class="grid gap-3">
-      <ResourceCard 
-        v-for="template in filteredTemplates" 
+      <ResourceCard
+        v-for="template in filteredTemplates"
         :key="template.id"
         :resource="template"
+        :start-expanded="route.query.item === template.id"
+        :highlighted="route.query.item === template.id"
       />
       
       <!-- Empty State -->
@@ -1116,6 +1126,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ResourceCard from '@/components/ui/ResourceCard.vue'
+import { findResource } from '@/data/resourceIndex'
 import SearchBar from '@/components/ui/SearchBar.vue'
 import PlotComponentBuilder from '@/components/ui/PlotComponentBuilder.vue'
 import { 
@@ -1262,6 +1273,9 @@ onMounted(() => {
       setupPlotCategoryObserver()
     })
   }
+  if (route.query.item) {
+    applyDeepLink(route.query.item)
+  }
 })
 
 watch(() => route.query.tab, (newTab) => {
@@ -1270,6 +1284,38 @@ watch(() => route.query.tab, (newTab) => {
 
 watch(() => route.query.q, (newQuery) => {
   searchQuery.value = typeof newQuery === 'string' ? newQuery : ''
+})
+
+// --- Deep links (?item=<id>) ---
+const scrollToResource = async (itemId) => {
+  await nextTick()
+  setTimeout(() => {
+    document.querySelector(`[data-resource-id="${itemId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, 120)
+}
+
+const applyDeepLink = async (itemId) => {
+  if (!itemId) return
+  const entry = findResource(itemId)
+  if (!entry || entry.type !== 'plot-components') return
+
+  const reveal = async () => {
+    activeTab.value = 'templates'
+    clearAll()
+    await scrollToResource(itemId)
+  }
+
+  // NSFW items go through the existing age-verification flow first
+  if (entry.item.category === 'nsfw' && !nsfwVerified.value) {
+    pendingNsfwAction.value = reveal
+    showAgeVerification.value = true
+    return
+  }
+  await reveal()
+}
+
+watch(() => route.query.item, (itemId) => {
+  if (itemId) applyDeepLink(itemId)
 })
 onBeforeUnmount(() => {
   if (guideObserver) {

@@ -1,7 +1,9 @@
 <template>
-  <div 
+  <div
+    :id="'resource-' + card.id"
+    :data-resource-id="card.id"
     class="story-card-item"
-    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded }"
+    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded, 'ring-2 ring-bd-amber': highlighted }"
   >
     <!-- Card Header -->
     <div class="p-4 cursor-pointer" @click="toggleExpand">
@@ -20,13 +22,25 @@
           </div>
           <p class="text-sm text-bd-text-secondary line-clamp-2">{{ card.description }}</p>
         </div>
-        <button 
-          @click.stop="copyEntry"
-          class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0 text-bd-text-muted hover:text-bd-text-primary"
-          title="Copy entry"
-        >
-          <span class="text-sm">{{ copied ? '✓' : '📋' }}</span>
-        </button>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <button
+            @click.stop="toggleFavorite"
+            class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
+            :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
+            title="Favorite"
+          >
+            <span class="text-sm">{{ isFavorited ? '❤️' : '🤍' }}</span>
+          </button>
+          <CopyLinkButton :item-id="card.id" />
+          <PackToggleButton :item-id="card.id" />
+          <button
+            @click.stop="copyEntry"
+            class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0 text-bd-text-muted hover:text-bd-text-primary"
+            title="Copy entry"
+          >
+            <span class="text-sm">{{ copied ? '✓' : '📋' }}</span>
+          </button>
+        </div>
       </div>
 
       <!-- Metadata Badges -->
@@ -130,8 +144,11 @@
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, computed, inject, onMounted } from 'vue'
 import SmartTagList from '@/components/ui/SmartTagList.vue'
+import CopyLinkButton from './CopyLinkButton.vue'
+import PackToggleButton from './PackToggleButton.vue'
+import { usePreferences } from '@/composables/usePreferences'
 import { STORY_CARD_CATEGORIES } from '@/data/storyCards'
 
 const props = defineProps({
@@ -142,12 +159,34 @@ const props = defineProps({
   type: {
     type: String,
     default: 'example'
+  },
+  startExpanded: {
+    type: Boolean,
+    default: false
+  },
+  highlighted: {
+    type: Boolean,
+    default: false
   }
 })
 
 const toast = inject('toast', () => {})
+const { toggleFavorite: toggleFav, isFavorite, addToRecentlyViewed } = usePreferences()
 
 const isExpanded = ref(false)
+const isFavorited = computed(() => isFavorite(props.card.id))
+
+const toggleFavorite = () => {
+  toggleFav(props.card.id)
+  toast(
+    isFavorited.value ? 'Removed from favorites' : 'Added to favorites',
+    'success'
+  )
+}
+
+onMounted(() => {
+  if (props.startExpanded) isExpanded.value = true
+})
 const copied = ref(false)
 
 const category = computed(() => 
@@ -187,6 +226,7 @@ const impactClass = computed(() => {
 })
 
 const toggleExpand = () => {
+  addToRecentlyViewed(props.card.id)
   isExpanded.value = !isExpanded.value
 }
 

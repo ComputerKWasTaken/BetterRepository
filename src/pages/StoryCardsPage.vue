@@ -984,11 +984,13 @@
           </div>
           
           <div class="grid gap-3">
-            <StoryCardItem 
-              v-for="card in templates" 
+            <StoryCardItem
+              v-for="card in templates"
               :key="card.id"
               :card="card"
               type="template"
+              :start-expanded="route.query.item === card.id"
+              :highlighted="route.query.item === card.id"
             />
           </div>
         </section>
@@ -996,11 +998,13 @@
 
       <!-- Filtered Results -->
       <div v-if="hasAnyFilters" class="grid gap-3">
-        <StoryCardItem 
-          v-for="card in filteredCards" 
+        <StoryCardItem
+          v-for="card in filteredCards"
           :key="card.id"
           :card="card"
           :type="card.id.startsWith('template-') ? 'template' : 'example'"
+          :start-expanded="route.query.item === card.id"
+          :highlighted="route.query.item === card.id"
         />
         
         <!-- Empty State -->
@@ -1191,10 +1195,12 @@
 
       <!-- Presets Grid -->
       <div class="grid gap-3 animate-fade-in">
-        <StoryCardPresetItem 
-          v-for="preset in filteredPresets" 
+        <StoryCardPresetItem
+          v-for="preset in filteredPresets"
           :key="preset.id"
           :preset="preset"
+          :start-expanded="route.query.item === preset.id"
+          :highlighted="route.query.item === preset.id"
         />
         
         <!-- Empty State -->
@@ -1255,9 +1261,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import StoryCardItem from '@/components/ui/StoryCardItem.vue'
+import { findResource } from '@/data/resourceIndex'
 import StoryCardPresetItem from '@/components/ui/StoryCardPresetItem.vue'
 import StoryCardBuilder from '@/components/ui/StoryCardBuilder.vue'
 import SearchBar from '@/components/ui/SearchBar.vue'
@@ -1531,6 +1538,9 @@ onMounted(() => {
       if (!route.query.tab) activeTab.value = 'examples'
     }
   }
+  if (route.query.item) {
+    applyDeepLink(route.query.item)
+  }
 })
 
 watch(() => route.query.tab, (newTab) => {
@@ -1544,6 +1554,45 @@ watch(() => route.query.q, (newQuery) => {
   } else {
     searchQuery.value = query
   }
+})
+
+// --- Deep links (?item=<id>) ---
+const scrollToResource = async (itemId) => {
+  await nextTick()
+  setTimeout(() => {
+    document.querySelector(`[data-resource-id="${itemId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, 120)
+}
+
+const applyDeepLink = async (itemId) => {
+  if (!itemId) return
+  const entry = findResource(itemId)
+  if (!entry) return
+
+  if (entry.type === 'story-card-presets') {
+    activeTab.value = 'presets'
+    clearAllPresets()
+    await scrollToResource(itemId)
+    return
+  }
+  if (entry.type === 'story-cards') {
+    activeTab.value = 'examples'
+    clearAll()
+    // Examples only render in the filtered view (the default view lists
+    // templates only), so flip the type filter to surface the card.
+    selectedType.value = 'examples'
+    await scrollToResource(itemId)
+    return
+  }
+  if (entry.type === 'story-card-templates') {
+    activeTab.value = 'examples'
+    clearAll()
+    await scrollToResource(itemId)
+  }
+}
+
+watch(() => route.query.item, (itemId) => {
+  if (itemId) applyDeepLink(itemId)
 })
 
 const allCards = computed(() => [...examples.value, ...templates.value])

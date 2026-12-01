@@ -1257,10 +1257,12 @@ modifier(text);</pre>
         </div>
         
         <div class="grid gap-3">
-          <ScriptItem 
-            v-for="script in getScriptsForCategory(category.id)" 
+          <ScriptItem
+            v-for="script in getScriptsForCategory(category.id)"
             :key="script.id"
             :script="script"
+            :start-expanded="route.query.item === script.id"
+            :highlighted="route.query.item === script.id"
           />
         </div>
       </section>
@@ -1268,10 +1270,12 @@ modifier(text);</pre>
 
     <!-- Filtered Results -->
     <div v-if="hasAnyFilters" class="grid gap-3">
-      <ScriptItem 
-        v-for="script in filteredScripts" 
+      <ScriptItem
+        v-for="script in filteredScripts"
         :key="script.id"
         :script="script"
+        :start-expanded="route.query.item === script.id"
+        :highlighted="route.query.item === script.id"
       />
       
       <!-- Empty State -->
@@ -1316,6 +1320,7 @@ modifier(text);</pre>
 import { ref, computed, onMounted, nextTick, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ScriptItem from '@/components/ui/ScriptItem.vue'
+import { findResource } from '@/data/resourceIndex'
 import SearchBar from '@/components/ui/SearchBar.vue'
 import { usePreferences } from '@/composables/usePreferences'
 import { 
@@ -1454,6 +1459,9 @@ onMounted(() => {
       setupCategoryObserver()
     })
   }
+  if (route.query.item) {
+    applyDeepLink(route.query.item)
+  }
 })
 
 watch(() => route.query.tab, (newTab) => {
@@ -1462,6 +1470,27 @@ watch(() => route.query.tab, (newTab) => {
 
 watch(() => route.query.q, (newQuery) => {
   searchQuery.value = typeof newQuery === 'string' ? newQuery : ''
+})
+
+// --- Deep links (?item=<id>) ---
+const scrollToResource = async (itemId) => {
+  await nextTick()
+  setTimeout(() => {
+    document.querySelector(`[data-resource-id="${itemId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, 120)
+}
+
+const applyDeepLink = async (itemId) => {
+  if (!itemId) return
+  const entry = findResource(itemId)
+  if (!entry || entry.type !== 'scripts') return
+  activeTab.value = 'collection'
+  clearFilters()
+  await scrollToResource(itemId)
+}
+
+watch(() => route.query.item, (itemId) => {
+  if (itemId) applyDeepLink(itemId)
 })
 
 onUnmounted(() => {

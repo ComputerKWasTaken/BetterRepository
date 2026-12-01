@@ -9,6 +9,7 @@ import StoryCardsPage from '@/pages/StoryCardsPage.vue'
 import ScriptsPage from '@/pages/ScriptsPage.vue'
 import UltrascriptsPage from '@/pages/UltrascriptsPage.vue'
 import ContributePage from '@/pages/ContributePage.vue'
+import CollectionPage from '@/pages/CollectionPage.vue'
 import CreditsPage from '@/pages/CreditsPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 
@@ -18,10 +19,10 @@ const routes = [
     name: 'Home',
     component: HomePage,
     meta: {
-      title: 'BetterRepository V1.7 - AI Dungeon Resource Hub',
-      description: 'BetterRepository V1.7: curated AI Dungeon resources, Story Card command presets, and BetterDungeon V2 Ultrascripts guides.',
-      ogTitle: 'BetterRepository V1.7',
-      ogDescription: 'BetterRepository V1.7 brings a polished resource library, Story Card command presets, and refreshed BetterDungeon V2 Ultrascripts documentation.',
+      title: 'BetterRepository V2 - AI Dungeon Resource Hub',
+      description: 'BetterRepository V2: curated AI Dungeon resources, Story Card command presets, and BetterDungeon V2 Ultrascripts guides.',
+      ogTitle: 'BetterRepository V2',
+      ogDescription: 'BetterRepository V2 brings a polished resource library, Story Card command presets, and refreshed BetterDungeon V2 Ultrascripts documentation.',
       path: '/'
     }
   },
@@ -83,6 +84,18 @@ const routes = [
       ogTitle: 'Ultrascripts - BetterRepository',
       ogDescription: 'BetterDungeon V2.1\'s shipped nine-module platform: Widget, WebFetch, AI, SDK, Clock, Weather, Network, System, and Audio over one Story Card runtime.',
       path: '/ultrascripts'
+    }
+  },
+  {
+    path: '/collection',
+    name: 'Collection',
+    component: CollectionPage,
+    meta: {
+      title: 'My Collection - BetterRepository',
+      description: 'Your favorited AI Dungeon resources and recently viewed items, all in one place.',
+      ogTitle: 'My Collection - BetterRepository',
+      ogDescription: 'Your favorited AI Dungeon resources and recently viewed items, all in one place.',
+      path: '/collection'
     }
   },
   {

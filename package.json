@@ -1,6 +1,6 @@
 {
   "name": "better-repository",
-  "version": "1.7.0",
+  "version": "2.0.0",
   "description": "A curated collection of AI Instructions, Plot Components, Story Cards, Scripts, and Guides for AI Dungeon",
   "type": "module",
   "scripts": {

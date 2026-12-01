@@ -11,6 +11,7 @@ const defaultPreferences = {
   compactMode: false,
   showDescriptions: true,
   favoriteIds: [],
+  packIds: [],
   recentlyViewed: [],
   categoryFilters: {},
   searchHistory: [],
@@ -82,6 +83,24 @@ export function usePreferences() {
 
   const isFavorite = (id) => {
     return preferences.value.favoriteIds.includes(id)
+  }
+
+  const togglePack = (id) => {
+    if (!preferences.value.packIds) preferences.value.packIds = []
+    const index = preferences.value.packIds.indexOf(id)
+    if (index > -1) {
+      preferences.value.packIds.splice(index, 1)
+    } else {
+      preferences.value.packIds.push(id)
+    }
+  }
+
+  const isInPack = (id) => {
+    return (preferences.value.packIds || []).includes(id)
+  }
+
+  const clearPack = () => {
+    preferences.value.packIds = []
   }
 
   const addToRecentlyViewed = (id) => {
@@ -516,6 +535,9 @@ export function usePreferences() {
     preferences,
     toggleFavorite,
     isFavorite,
+    togglePack,
+    isInPack,
+    clearPack,
     addToRecentlyViewed,
     addToSearchHistory,
     clearSearchHistory,

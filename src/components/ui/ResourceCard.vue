@@ -1,7 +1,9 @@
 <template>
-  <div 
+  <div
+    :id="'resource-' + resource.id"
+    :data-resource-id="resource.id"
     class="resource-card"
-    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded }"
+    :class="{ 'ring-2 ring-bd-accent-primary': isExpanded, 'ring-2 ring-bd-amber': highlighted }"
     @click="toggleExpand"
   >
     <!-- Card Header -->
@@ -31,13 +33,17 @@
             </span>
           </div>
         </div>
-        <button 
-          @click.stop="toggleFavorite"
-          class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
-          :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
-        >
-          <span class="text-sm">{{ isFavorited ? '❤️' : '🤍' }}</span>
-        </button>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <CopyLinkButton :item-id="resource.id" />
+          <PackToggleButton :item-id="resource.id" />
+          <button
+            @click.stop="toggleFavorite"
+            class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
+            :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
+          >
+            <span class="text-sm">{{ isFavorited ? '❤️' : '🤍' }}</span>
+          </button>
+        </div>
       </div>
 
       <!-- Tags -->
@@ -177,21 +183,35 @@
 </template>
 
 <script setup>
-import { ref, computed, inject } from 'vue'
+import { ref, computed, inject, onMounted } from 'vue'
 import { usePreferences } from '@/composables/usePreferences'
 import SmartTagList from './SmartTagList.vue'
+import CopyLinkButton from './CopyLinkButton.vue'
+import PackToggleButton from './PackToggleButton.vue'
 
 const props = defineProps({
   resource: {
     type: Object,
     required: true
+  },
+  startExpanded: {
+    type: Boolean,
+    default: false
+  },
+  highlighted: {
+    type: Boolean,
+    default: false
   }
 })
 
 const toast = inject('toast', () => {})
-const { toggleFavorite: toggleFav, isFavorite } = usePreferences()
+const { toggleFavorite: toggleFav, isFavorite, addToRecentlyViewed } = usePreferences()
 
 const isExpanded = ref(false)
+
+onMounted(() => {
+  if (props.startExpanded) isExpanded.value = true
+})
 const copiedIndex = ref(null) // null = nothing copied, -1 = single content, -2 = all variants, 0+ = specific variant index
 
 const isFavorited = computed(() => isFavorite(props.resource.id))
@@ -220,6 +240,7 @@ const formatId = (id) => {
 }
 
 const toggleExpand = () => {
+  addToRecentlyViewed(props.resource.id)
   isExpanded.value = !isExpanded.value
 }
 
