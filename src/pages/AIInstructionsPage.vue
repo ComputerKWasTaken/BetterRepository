@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header with animated hero -->
-    <header class="ai-hero relative overflow-hidden rounded-2xl py-10 px-6">
+    <header class="ai-hero relative overflow-hidden rounded-2xl py-6 px-6">
       <div class="relative z-10 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
           <ScrollText class="w-6 h-6 text-bd-accent-primary" />
@@ -223,14 +223,15 @@
                       </span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1" @click.stop>
+                  <div class="flex items-center gap-0.5 shrink-0" @click.stop>
                     <button
                       @click.stop="toggleSetFavorite(set)"
-                      class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
-                      :class="isFavorite(set.id) ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
-                      title="Favorite"
+                      class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0"
+                      :class="isFavorite(set.id) ? 'text-bd-accent-primary' : 'text-bd-text-muted hover:text-bd-text-primary'"
+                      :title="isFavorite(set.id) ? 'Unfavorite' : 'Favorite'"
+                      :aria-label="isFavorite(set.id) ? 'Unfavorite' : 'Favorite'"
                     >
-                      <span class="text-sm">{{ isFavorite(set.id) ? '❤️' : '🤍' }}</span>
+                      <Heart class="w-4 h-4" :fill="isFavorite(set.id) ? 'currentColor' : 'none'" />
                     </button>
                     <CopyLinkButton :item-id="set.id" />
                     <PackToggleButton :item-id="set.id" />
@@ -350,14 +351,15 @@
                     </span>
                   </div>
                 </div>
-                <div class="flex items-center gap-1" @click.stop>
+                <div class="flex items-center gap-0.5 shrink-0" @click.stop>
                   <button
                     @click.stop="toggleSetFavorite(set)"
-                    class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
-                    :class="isFavorite(set.id) ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
-                    title="Favorite"
+                    class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0"
+                    :class="isFavorite(set.id) ? 'text-bd-accent-primary' : 'text-bd-text-muted hover:text-bd-text-primary'"
+                    :title="isFavorite(set.id) ? 'Unfavorite' : 'Favorite'"
+                    :aria-label="isFavorite(set.id) ? 'Unfavorite' : 'Favorite'"
                   >
-                    <span class="text-sm">{{ isFavorite(set.id) ? '❤️' : '🤍' }}</span>
+                    <Heart class="w-4 h-4" :fill="isFavorite(set.id) ? 'currentColor' : 'none'" />
                   </button>
                   <CopyLinkButton :item-id="set.id" />
                   <PackToggleButton :item-id="set.id" />
@@ -600,21 +602,13 @@
     <div class="flex items-center justify-between text-sm">
       <span class="text-bd-text-muted">
         Showing {{ filteredInstructions.length }} of {{ instructions.length }} instructions
+        <span v-if="nsfwHiddenCount > 0">+ {{ nsfwHiddenCount }} Deeper Topics hidden — verify 18+ above to show them</span>
       </span>
     </div>
 
     <!-- Category Jump Navigation (default view - no filters active) -->
     <div v-if="!hasAnyFilters" class="sticky top-0 lg:top-0 bg-bd-bg-primary/95 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 border-b border-bd-border-subtle" style="z-index: var(--bd-z-sticky)">
-      <div class="flex items-center gap-1">
-        <button
-          v-if="hasPrevCategory"
-          @click="scrollToPrevCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Previous category"
-        >
-          <ChevronLeft class="w-4 h-4" />
-        </button>
-        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+      <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs text-bd-text-muted font-medium whitespace-nowrap flex-shrink-0">Jump to:</span>
           <button
             v-for="category in categoriesWithInstructions"
@@ -629,15 +623,6 @@
             {{ category.name }}
             <span class="opacity-60">({{ category.instructions.length }})</span>
           </button>
-        </div>
-        <button
-          v-if="hasNextCategory"
-          @click="scrollToNextCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Next category"
-        >
-          <ChevronRight class="w-4 h-4" />
-        </button>
       </div>
     </div>
 
@@ -1290,6 +1275,12 @@ const hasAnyFilters = computed(() =>
   quickFilter.value || 
   hasActiveFilters.value
 )
+
+// Items hidden solely by the NSFW gate (only meaningful when nothing else filters the list)
+const nsfwHiddenCount = computed(() => {
+  if (nsfwVerified.value || hasAnyFilters.value) return 0
+  return instructions.value.length - filteredInstructions.value.length
+})
 
 const toggleQuickFilter = (filter) => {
   if (quickFilter.value === filter) {

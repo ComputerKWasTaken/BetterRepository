@@ -1,11 +1,11 @@
 <template>
   <div class="space-y-8">
     <!-- Hero Section -->
-    <section class="hero-section relative rounded-2xl py-14 px-6 text-center">
+    <section class="hero-section relative rounded-2xl py-8 px-6 text-center">
       <!-- Content -->
       <div class="relative z-10">
         <!-- Logo & Branding -->
-        <div class="flex items-center justify-center gap-4 mb-5">
+        <div class="flex items-center justify-center gap-4 mb-4">
           <img 
             src="/betterrepository_logo.png" 
             alt="BetterRepository" 
@@ -19,7 +19,7 @@
           </div>
         </div>
 
-        <p class="text-bd-text-secondary max-w-xl mx-auto mb-8 leading-relaxed">
+        <p class="text-bd-text-secondary max-w-xl mx-auto mb-6 leading-relaxed">
           A curated collection of AI Instructions, Plot Components, Story Cards, and Scripts.
           Everything you need to craft <span class="text-gradient font-semibold">better adventures</span>.
         </p>
@@ -83,9 +83,9 @@
                   {{ category.count }}
                 </span>
               </div>
-              <p class="text-sm text-bd-text-secondary mt-1.5 line-clamp-2 leading-relaxed">{{ category.description }}</p>
+              <p class="text-sm text-bd-text-secondary mt-1.5 line-clamp-2 leading-relaxed min-h-[2.75rem]">{{ category.description }}</p>
             </div>
-            <ChevronRight class="w-4 h-4 text-bd-text-muted group-hover:text-bd-accent-primary group-hover:translate-x-1 transition-all flex-shrink-0 mt-1.5" />
+            <ChevronRight class="w-4 h-4 text-bd-text-muted group-hover:text-bd-accent-primary group-hover:translate-x-1 transition-all flex-shrink-0 self-center" />
           </div>
         </router-link>
       </div>

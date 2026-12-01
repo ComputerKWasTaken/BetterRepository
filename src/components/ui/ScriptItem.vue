@@ -10,77 +10,116 @@
     }"
   >
     <!-- Card Header -->
-    <div class="p-4 cursor-pointer" @click="toggleExpand" @keydown.enter.self="toggleExpand" @keydown.space.self.prevent="toggleExpand" tabindex="0">
+    <div class="p-4 pb-3 cursor-pointer" @click="toggleExpand" @keydown.enter.self="toggleExpand" @keydown.space.self.prevent="toggleExpand" tabindex="0">
       <div class="flex items-start justify-between gap-3">
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 mb-1 flex-wrap">
             <h3 class="font-semibold text-bd-text-primary">{{ script.name }}</h3>
             <!-- Essential Badge -->
-            <span v-if="script.essential" class="badge badge-popular text-[9px]">
+            <span v-if="script.essential" class="badge badge-popular text-[10px] px-2 py-0.5">
               Recommended
             </span>
             <span
               v-if="script.ultrascriptsMode === 'enhanced'"
-              class="tag text-[9px] bg-bd-emerald/20 text-bd-emerald"
+              class="tag text-[10px] bg-bd-emerald/20 text-bd-emerald"
             >
               Ultrascripts Enhanced
             </span>
             <span
               v-else-if="script.ultrascriptsMode === 'required'"
-              class="tag text-[9px] bg-bd-purple/20 text-bd-purple"
+              class="tag text-[10px] bg-bd-purple/20 text-bd-purple"
             >
               Requires Ultrascripts
             </span>
             <span
               v-if="isUnpublished"
-              class="tag text-[9px] bg-bd-amber/20 text-bd-amber border border-bd-amber/30"
+              class="tag text-[10px] bg-bd-amber/20 text-bd-amber border border-bd-amber/30"
             >
               Unpublished Preview
             </span>
             <!-- Source Badge -->
             <span 
               v-if="script.source === 'Official Guidebook'"
-              class="tag text-[9px] bg-bd-green/20 text-bd-green"
+              class="tag text-[10px] bg-bd-green/20 text-bd-green"
             >
               Official
             </span>
             <span 
               v-else-if="script.source === 'Community'"
-              class="tag text-[9px] bg-bd-purple/20 text-bd-purple"
+              class="tag text-[10px] bg-bd-purple/20 text-bd-purple"
             >
               Community
             </span>
           </div>
           <p class="text-sm text-bd-text-secondary line-clamp-2">{{ script.description }}</p>
         </div>
-        <div class="flex items-center gap-1 flex-shrink-0">
+        <div class="flex items-center gap-0.5 shrink-0">
           <button
             @click.stop="toggleFavorite"
-            class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0"
-            :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted'"
-            title="Favorite"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0"
+            :class="isFavorited ? 'text-bd-accent-primary' : 'text-bd-text-muted hover:text-bd-text-primary'"
+            :title="isFavorited ? 'Unfavorite' : 'Favorite'"
+            :aria-label="isFavorited ? 'Unfavorite' : 'Favorite'"
           >
-            <span class="text-sm">{{ isFavorited ? '❤️' : '🤍' }}</span>
+            <Heart class="w-4 h-4" :fill="isFavorited ? 'currentColor' : 'none'" />
           </button>
           <CopyLinkButton :item-id="script.id" />
           <PackToggleButton :item-id="script.id" />
           <button
             v-if="hasCode && !isUnpublished"
             @click.stop="copyMainContent"
-            class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors text-bd-text-muted hover:text-bd-text-primary"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
             :aria-label="`Copy ${script.name}`"
             title="Copy script"
           >
-            <span class="text-sm">{{ copied ? '✓' : '📋' }}</span>
+            <component :is="copied ? Check : Copy" class="w-4 h-4" />
           </button>
           <button
             v-if="hasCode && !isUnpublished"
             @click.stop="downloadMainContent"
-            class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors text-bd-text-muted hover:text-bd-text-primary"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
             :aria-label="`Download ${script.name}`"
             title="Download script"
           >
             <Download class="w-4 h-4" />
+          </button>
+          <a
+            v-if="!hasCode && !isUnpublished && externalUrl"
+            :href="externalUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            @click.stop
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
+            title="Open external script"
+            aria-label="Open external script"
+          >
+            <ExternalLink class="w-4 h-4" />
+          </a>
+          <template v-if="!hasCode && !isUnpublished && !externalUrl">
+            <button
+              disabled
+              class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted opacity-40 cursor-not-allowed"
+              title="No hosted code for this script"
+              aria-label="Copy script (unavailable)"
+            >
+              <Copy class="w-4 h-4" />
+            </button>
+            <button
+              disabled
+              class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted opacity-40 cursor-not-allowed"
+              title="No hosted code for this script"
+              aria-label="Download script (unavailable)"
+            >
+              <Download class="w-4 h-4" />
+            </button>
+          </template>
+          <button
+            @click.stop="toggleExpand"
+            class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
+            :title="isExpanded ? 'Collapse' : 'Expand'"
+            :aria-label="isExpanded ? 'Collapse' : 'Expand'"
+          >
+            <ChevronDown class="w-4 h-4 transition-transform" :class="{ 'rotate-180': isExpanded }" />
           </button>
         </div>
       </div>
@@ -139,7 +178,7 @@
         <!-- Purpose -->
         <div v-if="script.purpose" class="p-4 border-b border-bd-border-subtle">
           <div class="flex items-center gap-2 text-xs text-bd-text-muted mb-2">
-            <span class="text-xs">💡</span>
+            <Lightbulb class="w-3.5 h-3.5" />
             <span class="uppercase tracking-wider font-medium">Purpose</span>
           </div>
           <p class="text-sm text-bd-text-secondary">{{ script.purpose }}</p>
@@ -165,7 +204,7 @@
             rel="noopener noreferrer"
             class="text-sm text-bd-accent-primary hover:underline flex items-center gap-2"
           >
-            <span>🔗</span>
+            <Link2 class="w-4 h-4" />
             External Site
             <ExternalLink class="w-3 h-3" />
           </a>
@@ -179,7 +218,7 @@
             rel="noopener noreferrer"
             class="text-sm text-bd-accent-primary hover:underline flex items-center gap-2"
           >
-            <span>🎮</span>
+            <Gamepad2 class="w-4 h-4" />
             Try this scenario
             <ExternalLink class="w-3 h-3" />
           </a>
@@ -189,7 +228,7 @@
         <div v-if="script.content && !isUnpublished" class="p-4">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-2 text-xs text-bd-text-muted">
-              <span class="text-xs">📝</span>
+              <FileText class="w-3.5 h-3.5" />
               <span class="uppercase tracking-wider font-medium">
                 {{ script.fileType || 'Script' }}
               </span>
@@ -199,7 +238,7 @@
                 @click.stop="copyContent(script.content)"
                 class="copy-btn"
               >
-                <span class="text-xs">{{ copied ? '✓' : '📋' }}</span>
+                <component :is="copied ? Check : Copy" class="w-3.5 h-3.5" />
                 {{ copied ? 'Copied!' : 'Copy' }}
               </button>
               <button
@@ -219,7 +258,7 @@
           <div v-for="(content, fileType) in script.files" :key="fileType" class="p-4">
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center gap-2 text-xs text-bd-text-muted">
-                <span class="text-xs">{{ getFileIcon(fileType) }}</span>
+                <component :is="getFileIcon(fileType)" class="w-3.5 h-3.5" />
                 <span class="uppercase tracking-wider font-medium">{{ fileType }}</span>
               </div>
               <div class="flex items-center gap-2">
@@ -227,7 +266,7 @@
                   @click.stop="copyContent(content)"
                   class="copy-btn"
                 >
-                  <span class="text-xs">📋</span>
+                  <Copy class="w-3.5 h-3.5" />
                   Copy
                 </button>
                 <button
@@ -246,7 +285,7 @@
         <!-- Tags -->
         <div v-if="script.tags && script.tags.length > 0" class="px-4 pb-4">
           <div class="flex items-center gap-2 text-xs text-bd-text-muted mb-2">
-            <span class="text-xs">🏷️</span>
+            <Tag class="w-3.5 h-3.5" />
             <span class="uppercase tracking-wider font-medium">Tags</span>
           </div>
           <SmartTagList
@@ -262,7 +301,7 @@
         <!-- Credits -->
         <div v-if="script.credit" class="px-4 pb-4">
           <div class="flex items-start gap-2 p-3 rounded-lg bg-bd-amber/10 border border-bd-amber/20">
-            <span class="text-sm text-bd-amber flex-shrink-0">👥</span>
+            <Users class="w-4 h-4 text-bd-amber flex-shrink-0" />
             <div>
               <span class="text-sm text-bd-amber font-medium">Credits:</span>
               <div class="text-xs text-bd-text-secondary mt-1">
@@ -275,18 +314,6 @@
         </div>
       </div>
     </Transition>
-
-    <!-- Expand indicator -->
-    <div 
-      v-if="hasExpandableContent"
-      class="px-4 pb-3 flex items-center justify-center cursor-pointer" 
-      @click="toggleExpand"
-    >
-      <ChevronDown 
-        class="w-4 h-4 text-bd-text-muted transition-transform" 
-        :class="{ 'rotate-180': isExpanded }"
-      />
-    </div>
   </div>
 </template>
 
@@ -296,7 +323,7 @@ import SmartTagList from '@/components/ui/SmartTagList.vue'
 import CopyLinkButton from './CopyLinkButton.vue'
 import PackToggleButton from './PackToggleButton.vue'
 import { usePreferences } from '@/composables/usePreferences'
-import { ExternalLink, Github, ChevronDown, Download, AlertTriangle } from 'lucide-vue-next'
+import { ExternalLink, Github, ChevronDown, Download, AlertTriangle, Heart, Copy, Check, Link2, Lightbulb, Gamepad2, FileText, Tag, Users, BookOpen, ArrowRight, ArrowLeft, Brain, Wrench } from 'lucide-vue-next'
 
 const props = defineProps({
   script: {
@@ -347,6 +374,9 @@ const hasCode = computed(() => !!(
   props.script.fileLoaders
 ))
 
+// First external destination for link-only scripts (scenario, GitHub, or external site)
+const externalUrl = computed(() => props.script.scenarioLink || props.script.githubUrl || props.script.externalUrl || null)
+
 // Check if script is external-only (links but no code)
 const isExternalOnly = computed(() => 
   !hasCode.value && (props.script.githubUrl || props.script.externalUrl || props.script.scenarioLink)
@@ -381,13 +411,13 @@ const fileTypeClass = computed(() => {
 
 const getFileIcon = (fileType) => {
   const icons = {
-    'library': '📚',
-    'input': '➡️',
-    'context': '🧠',
-    'output': '⬅️',
-    'helper': '🔧'
+    'library': BookOpen,
+    'input': ArrowRight,
+    'context': Brain,
+    'output': ArrowLeft,
+    'helper': Wrench
   }
-  return icons[fileType] || '📝'
+  return icons[fileType] || FileText
 }
 
 const loadCode = async () => {

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header with animated hero -->
-    <header class="sc-hero relative overflow-hidden rounded-2xl py-10 px-6">
+    <header class="sc-hero relative overflow-hidden rounded-2xl py-6 px-6">
       <div class="relative z-10 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
           <Drama class="w-6 h-6 text-bd-accent-primary" />
@@ -972,16 +972,7 @@
       <div v-if="!hasAnyFilters" class="space-y-8">
         <!-- Templates Section -->
         <section>
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 rounded-lg bg-bd-green/20 flex items-center justify-center">
-              <FileText class="w-4 h-4 text-bd-green" />
-            </div>
-            <div>
-              <h3 class="font-semibold text-bd-text-primary">Story Card Templates</h3>
-              <p class="text-xs text-bd-text-muted">Fill-in-the-blank templates to create your own cards.</p>
-            </div>
-            <span class="ml-auto tag">{{ templates.length }}</span>
-          </div>
+          <p class="text-xs text-bd-text-muted mb-4">{{ templates.length }} fill-in-the-blank templates to create your own cards.</p>
           
           <div class="grid gap-3">
             <StoryCardItem

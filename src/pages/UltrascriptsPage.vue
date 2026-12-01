@@ -1,7 +1,7 @@
 <template>
   <div ref="pageRoot" class="space-y-8">
     <!-- Page Header with animated hero -->
-    <header class="ultrascripts-hero relative overflow-hidden rounded-2xl py-12 px-6">
+    <header class="ultrascripts-hero relative overflow-hidden rounded-2xl py-7 px-6">
       <div class="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none" aria-hidden="true">
       </div>
 

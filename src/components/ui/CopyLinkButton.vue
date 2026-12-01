@@ -2,8 +2,8 @@
   <button
     v-if="entry"
     @click.stop="copyLink"
-    class="p-2 rounded-lg hover:bg-bd-bg-tertiary transition-colors flex-shrink-0 text-bd-text-muted hover:text-bd-text-primary"
-    title="Copy link to this resource"
+    class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-bd-bg-tertiary transition-colors shrink-0 text-bd-text-muted hover:text-bd-text-primary"
+    title="Copy link"
     :aria-label="`Copy link to ${entry.item.name}`"
   >
     <component :is="copied ? Check : Link2" class="w-4 h-4" />

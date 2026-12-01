@@ -649,7 +649,7 @@
                       @click="copySingleFile(hook.id)"
                       class="btn btn-secondary text-xs py-1 px-2"
                     >
-                      {{ copiedFile === hook.id ? '✓ Copied!' : '📋 Copy' }}
+                      <component :is="copiedFile === hook.id ? Check : Copy" class="w-3.5 h-3.5" /> {{ copiedFile === hook.id ? 'Copied!' : 'Copy' }}
                     </button>
                   </div>
                   <pre class="text-[11px] font-mono text-bd-text-secondary whitespace-pre-wrap leading-relaxed bg-bd-bg-primary rounded p-2">{{ generatedFiles[hook.id] }}</pre>
@@ -693,7 +693,7 @@ import {
   Blocks, FolderOpen, Trash2, HelpCircle, ChevronDown, ChevronUp,
   Plus, Check, X, Library, FileCode, Search, GitMerge, Save,
   Clipboard, Code, Lightbulb, BookOpen, ArrowRightLeft, User,
-  PenTool, Pencil, AlertTriangle, ArrowRight
+  PenTool, Pencil, AlertTriangle, ArrowRight, Copy
 } from 'lucide-vue-next'
 import { usePreferences } from '@/composables/usePreferences'
 import {

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header with animated hero -->
-    <header class="credits-hero relative overflow-hidden rounded-2xl text-center py-12 px-6">
+    <header class="credits-hero relative overflow-hidden rounded-2xl text-center py-7 px-6">
       <div class="relative z-10">
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-bd-accent-primary/15 mb-4">
           <Award class="w-8 h-8 text-bd-accent-primary" />

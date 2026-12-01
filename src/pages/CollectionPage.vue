@@ -1,10 +1,10 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header -->
-    <header class="relative overflow-hidden rounded-2xl text-center py-12 px-6 bg-bd-bg-secondary border border-bd-border-subtle">
+    <header class="relative overflow-hidden rounded-2xl text-center py-7 px-6 bg-bd-bg-secondary border border-bd-border-subtle">
       <div class="relative z-10">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-bd-accent-primary/15 mb-4">
-          <Heart class="w-8 h-8 text-bd-accent-primary" />
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-bd-accent-primary/15 mb-3">
+          <Heart class="w-6 h-6 text-bd-accent-primary" />
         </div>
         <h1 class="text-2xl md:text-3xl font-bold text-bd-text-primary mb-2 tracking-tight">
           My <span class="text-gradient">Collection</span>
@@ -28,8 +28,7 @@
           :to="{ path: entry.route, query: { tab: entry.tab, item: entry.id } }"
           class="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg bg-bd-bg-secondary border border-bd-border-subtle hover:border-bd-accent-primary/40 transition-colors"
         >
-          <span class="text-sm font-medium text-bd-text-primary whitespace-nowrap">{{ entry.item.name }}</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-bd-tag-bg text-bd-text-muted whitespace-nowrap">{{ entry.sublabel }}</span>
+          <span class="text-sm font-medium text-bd-text-primary whitespace-nowrap">{{ entry.item.name }}<span v-if="recentSuffix(entry)" class="text-xs font-normal text-bd-text-muted"> · {{ recentSuffix(entry) }}</span></span>
         </router-link>
       </div>
     </section>
@@ -65,7 +64,7 @@
       </div>
 
       <!-- Empty State -->
-      <div v-if="visibleFavorites.length === 0 && lockedNsfwCount === 0" class="text-center py-12 card">
+      <div v-if="visibleFavorites.length === 0 && lockedNsfwCount === 0" class="text-center py-10 card">
         <Heart class="w-12 h-12 text-bd-text-muted mx-auto mb-4" />
         <h3 class="text-lg font-semibold text-bd-text-primary mb-2">No favorites yet</h3>
         <p class="text-bd-text-secondary max-w-md mx-auto mb-6">
@@ -169,6 +168,17 @@ const favoriteGroups = computed(() => {
 const recentEntries = computed(() =>
   (preferences.value.recentlyViewed || []).map(id => findResource(id)).filter(Boolean)
 )
+
+// Type suffix for a Recently Viewed pill: shown only when the resource name
+// doesn't already contain the type word (avoids "Character Template · Templates").
+const recentSuffix = (entry) => {
+  const name = (entry.item.name || '').toLowerCase()
+  const typeWord = entry.sublabel || entry.label || ''
+  if (!typeWord) return ''
+  if (name.includes(typeWord.toLowerCase())) return ''
+  if (entry.label && name.includes(entry.label.toLowerCase())) return ''
+  return typeWord
+}
 
 // Sets store their content behind getSetContent(); adapt them to the
 // { content } shape ResourceCard renders.

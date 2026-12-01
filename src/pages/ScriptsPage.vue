@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
     <!-- Page Header with animated hero -->
-    <header class="scripts-hero relative overflow-hidden rounded-2xl py-10 px-6">
+    <header class="scripts-hero relative overflow-hidden rounded-2xl py-6 px-6">
       <div class="relative z-10 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
           <Code class="w-6 h-6 text-bd-accent-primary" />
@@ -18,7 +18,7 @@
     </header>
 
     <!-- Tab Navigation -->
-    <div class="flex gap-2 border-b border-bd-border-subtle pb-2 overflow-x-auto" role="tablist" aria-label="Script sections">
+    <div v-if="tabs.length > 1" class="flex gap-2 border-b border-bd-border-subtle pb-2 overflow-x-auto" role="tablist" aria-label="Script sections">
       <button
         v-for="tab in tabs"
         :key="tab.id"
@@ -1198,16 +1198,7 @@ modifier(text);</pre>
 
     <!-- Category Jump Navigation (default view - no filters active) -->
     <div v-if="!hasAnyFilters" class="sticky top-0 lg:top-0 bg-bd-bg-primary/95 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 border-b border-bd-border-subtle" style="z-index: var(--bd-z-sticky)">
-      <div class="flex items-center gap-1">
-        <button
-          v-if="hasPrevCategory"
-          @click="scrollToPrevCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Previous category"
-        >
-          <ChevronLeft class="w-4 h-4" />
-        </button>
-        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+      <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs text-bd-text-muted font-medium whitespace-nowrap flex-shrink-0">Jump to:</span>
           <button
             v-for="category in categoriesWithScripts"
@@ -1222,15 +1213,6 @@ modifier(text);</pre>
             {{ category.name }}
             <span class="opacity-60">({{ category.count }})</span>
           </button>
-        </div>
-        <button
-          v-if="hasNextCategory"
-          @click="scrollToNextCategory"
-          class="flex-shrink-0 p-1 rounded-lg text-bd-text-muted hover:text-bd-text-secondary hover:bg-bd-bg-tertiary transition-all"
-          aria-label="Next category"
-        >
-          <ChevronRight class="w-4 h-4" />
-        </button>
       </div>
     </div>
 

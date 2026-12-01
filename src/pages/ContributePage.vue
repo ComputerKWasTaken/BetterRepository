@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-8">
     <!-- Hero Section: community-driven messaging with three animated orbs -->
-    <header class="contribute-hero relative overflow-hidden rounded-2xl text-center py-14 px-6">
+    <header class="contribute-hero relative overflow-hidden rounded-2xl text-center py-8 px-6">
       <!-- Animated background orbs (matches HomePage triple-orb style) -->
       <div class="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none" aria-hidden="true">
       </div>
