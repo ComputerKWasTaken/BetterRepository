@@ -8,6 +8,7 @@ import PlotComponentsPage from '@/pages/PlotComponentsPage.vue'
 import StoryCardsPage from '@/pages/StoryCardsPage.vue'
 import ScriptsPage from '@/pages/ScriptsPage.vue'
 import UltrascriptsPage from '@/pages/UltrascriptsPage.vue'
+import WhatsNewPage from '@/pages/WhatsNewPage.vue'
 import ContributePage from '@/pages/ContributePage.vue'
 import CollectionPage from '@/pages/CollectionPage.vue'
 import CreditsPage from '@/pages/CreditsPage.vue'
@@ -96,6 +97,18 @@ const routes = [
       ogTitle: 'My Collection - BetterRepository',
       ogDescription: 'Your favorited AI Dungeon resources and recently viewed items, all in one place.',
       path: '/collection'
+    }
+  },
+  {
+    path: '/whats-new',
+    name: 'WhatsNew',
+    component: WhatsNewPage,
+    meta: {
+      title: 'What\'s New - BetterRepository',
+      description: 'BetterRepository release notes: what changed and what was added in each version, including the V2.0 release with My Collection, deep links, and pack export.',
+      ogTitle: 'What\'s New - BetterRepository',
+      ogDescription: 'Release notes and changelog for BetterRepository — the latest features, additions, and polish in each version.',
+      path: '/whats-new'
     }
   },
   {

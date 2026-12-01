@@ -88,6 +88,17 @@
             <span>Links</span>
           </div>
           
+          <router-link
+            to="/whats-new"
+            class="nav-link"
+            :class="{ 'active': isActive('/whats-new') }"
+            @click="closeMobile"
+          >
+            <Megaphone class="w-4 h-4" />
+            <span>What's New</span>
+            <span class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-semibold bg-bd-accent-primary/15 text-bd-accent-light">New</span>
+          </router-link>
+
           <router-link 
             to="/contribute"
             class="nav-link contribute-link"
@@ -126,7 +137,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { 
   LayoutGrid, ScrollText, Bookmark, Drama, Code, Rocket,
-  Link2, GitPullRequest, ExternalLink, Heart, Coffee, X, Search
+  Link2, GitPullRequest, ExternalLink, Heart, Coffee, X, Search, Megaphone
 } from 'lucide-vue-next'
 
 const props = defineProps({

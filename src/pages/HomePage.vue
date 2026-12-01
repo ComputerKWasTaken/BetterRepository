@@ -91,6 +91,42 @@
       </div>
     </section>
 
+    <!-- What's New in V2 (teaser for the full page) -->
+    <section>
+      <div class="card relative overflow-hidden !p-0">
+        <div class="absolute top-0 left-0 w-full h-0.5 bg-bd-accent-primary" />
+        <div class="p-5 md:p-6 pt-6 md:pt-7">
+          <div class="flex items-center gap-2.5 flex-wrap mb-5">
+            <Megaphone class="w-5 h-5 text-bd-accent-primary" />
+            <h2 class="text-lg font-semibold text-bd-text-primary">What's New in V2</h2>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-bd-accent-primary/15 text-bd-accent-light">Latest</span>
+            <router-link to="/whats-new" class="ml-auto text-sm text-bd-accent-primary hover:text-bd-accent-light flex items-center gap-1 transition-colors">
+              All changes
+              <ChevronRight class="w-3.5 h-3.5" />
+            </router-link>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div
+              v-for="feature in whatsNewHighlights"
+              :key="feature.title"
+              class="rounded-xl bg-bd-bg-primary/60 border border-bd-border-subtle p-4"
+            >
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-9 h-9 rounded-lg bg-bd-accent-primary/15 flex items-center justify-center flex-shrink-0">
+                  <component :is="feature.icon" class="w-5 h-5 text-bd-accent-primary" />
+                </div>
+                <h3 class="font-semibold text-bd-text-primary text-sm">{{ feature.title }}</h3>
+              </div>
+              <p class="flex gap-2 text-sm text-bd-text-secondary leading-relaxed">
+                <span class="mt-[9px] w-1 h-1 rounded-full bg-bd-accent-primary shrink-0" />
+                <span>{{ feature.point }}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Quick Stats with icons and animated entrance -->
     <section>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -170,7 +206,13 @@ import { STORY_CARDS, STORY_CARD_TEMPLATES } from '@/data/storyCards'
 import { SCRIPTS } from '@/data/scripts'
 import { useSearchOverlayState } from '@/composables/useSearchOverlayState'
 import { MAJOR_CONTRIBUTORS as majorContributors } from '@/data/contributors'
-import { Search, LayoutGrid, ScrollText, Heart, Bookmark, Drama, Code, Award, Users, ChevronRight, Package, Layers, LayoutDashboard, Infinity } from 'lucide-vue-next'
+import { Search, LayoutGrid, ScrollText, Heart, Bookmark, Drama, Code, Award, Users, ChevronRight, Package, Layers, LayoutDashboard, Infinity, Megaphone, Link2 } from 'lucide-vue-next'
+
+const whatsNewHighlights = [
+  { icon: Heart, title: 'My Collection', point: 'Star any resource to build your own collection page' },
+  { icon: Link2, title: 'Shareable Deep Links', point: 'Every resource now has a Copy Link button' },
+  { icon: Package, title: 'Pack Export', point: 'Add resources to a pack from any card' },
+]
 
 
 // --- Platform detection for keyboard hint ---
