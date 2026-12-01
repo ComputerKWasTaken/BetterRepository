@@ -35,7 +35,7 @@
     
     <!-- Main Content Area -->
     <main id="main-content" class="flex-1 min-w-0 overflow-x-hidden lg:ml-64 pt-14 lg:pt-0" tabindex="-1">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8" :class="packCount > 0 ? 'pb-36' : 'pb-24'">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8" :class="packCount > 0 ? 'pb-28' : ''">
         <router-view v-slot="{ Component }">
           <transition name="fade" mode="out-in">
             <component :is="Component" />

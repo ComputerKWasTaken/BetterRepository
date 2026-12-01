@@ -2,7 +2,7 @@
   <Transition name="slide-up">
     <div
       v-if="packIds.length > 0"
-      class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg bg-bd-bg-secondary border border-bd-accent-primary/40 backdrop-blur-card"
+      class="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg bg-bd-bg-secondary border border-bd-accent-primary/40 backdrop-blur-card"
       style="z-index: var(--bd-z-sticky)"
       role="region"
       aria-label="Pack export"
